@@ -98,12 +98,9 @@ export function useCheckout({
       marketingConsent,
     } = customer;
     const payMethod = payment.method;
-    if (!customerName.trim()) {
-      toast.error("Enter the customer's name");
-      return;
-    }
-    if (!normalizeIndianMobile(customerPhone)) {
-      toast.error("Enter a valid 10-digit Indian customer mobile number.");
+    // Walk-in name and mobile are optional; a typed number must still be valid.
+    if (customerPhone.trim() && !normalizeIndianMobile(customerPhone)) {
+      toast.error("Enter a valid 10-digit Indian customer mobile number, or clear it to skip.");
       return;
     }
     if (!guestCustomer && !resolvedBuyer) {

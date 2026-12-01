@@ -84,12 +84,13 @@ export function CustomerBlock({ buyer, t }: CustomerBlockProps) {
         </>
       ) : (
         <p className="rounded-2xl bg-status-warning-surface px-3 py-2 text-xs text-status-warning">
-          Use this for a customer without a KOMOLA account. The sale is recorded, but the entered
-          details will not earn or attach KOMOLA rewards.
+          No details needed. Name and mobile are optional. The receipt carries a QR the customer
+          can scan in the KOMOLA app within 7 days to earn rewards; a mobile number also links the
+          bill when they sign up with it.
         </p>
       )}
       <input
-        placeholder={t("pos.customer_name")}
+        placeholder={guestCustomer ? `${t("pos.customer_name")} (optional)` : t("pos.customer_name")}
         value={customer.name}
         onChange={(e) => dispatch({ type: "setName", value: e.target.value })}
         className={`${inputCls} !bg-surface-card`}
@@ -98,7 +99,7 @@ export function CustomerBlock({ buyer, t }: CustomerBlockProps) {
         disabled={!guestCustomer && !resolvedBuyer}
       />
       <input
-        placeholder={t("pos.customer_phone")}
+        placeholder={guestCustomer ? `${t("pos.customer_phone")} (optional)` : t("pos.customer_phone")}
         value={customer.phone}
         onChange={(e) =>
           dispatch({ type: "setPhone", value: e.target.value.replace(/\D/g, "").slice(0, 10) })
@@ -107,7 +108,6 @@ export function CustomerBlock({ buyer, t }: CustomerBlockProps) {
         inputMode="numeric"
         maxLength={10}
         pattern="[6-9][0-9]{9}"
-        required
         autoComplete="off"
         readOnly={!guestCustomer || Boolean(resolvedBuyer)}
         disabled={!guestCustomer && !resolvedBuyer}

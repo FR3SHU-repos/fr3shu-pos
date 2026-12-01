@@ -239,8 +239,11 @@ export function buildOfflineSaleRecord(
   _existingDeductions: LocalStockDeductions = {},
 ): OfflineSaleRecord {
   if (input.lines.length === 0) throw new Error("Add at least one product before checkout.");
-  const customerPhone = normalizeIndianMobile(input.customerPhone);
-  if (!customerPhone) throw new Error("Enter a valid 10-digit Indian customer mobile number.");
+  // Walk-in mobile is optional offline too; a typed number must still be valid.
+  const typedPhone = (input.customerPhone ?? "").trim();
+  const customerPhone = typedPhone ? normalizeIndianMobile(typedPhone) : "";
+  if (customerPhone === null)
+    throw new Error("Enter a valid 10-digit Indian customer mobile number, or clear it to skip.");
   for (const line of input.lines) {
     if ((line.product as ProductDTO).status !== "active")
       throw new Error(`${line.product.name} is not active.`);

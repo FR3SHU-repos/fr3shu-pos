@@ -194,17 +194,9 @@ export const create = async (
   body: CreateSaleBody,
 ): Promise<ApiResult<{ sale: SaleDTO; reused: boolean }>> => {
   const registerId = body.registerId ?? (await resolveOpenRegisterId());
-  if (!registerId) {
-    return {
-      success: false,
-      message: "No open register session for this store.",
-      data: null,
-      status: 409,
-    };
-  }
   const goBody = {
     idempotencyKey: body.idempotencyKey,
-    registerId,
+    ...(registerId ? { registerId } : {}),
     items: body.items.map((i) => ({
       skuId: i.productId,
       qty: String(i.qty),

@@ -214,8 +214,7 @@ export function CheckoutSheet({
         className={`${primaryBtnCls} w-full`}
         disabled={
           submitting ||
-          !customer.name.trim() ||
-          !normalizeIndianMobile(customer.phone) ||
+          (customer.phone.trim() !== "" && !normalizeIndianMobile(customer.phone)) ||
           (!customer.guest && !customer.resolved)
         }
         onClick={checkout.completeSale}

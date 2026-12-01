@@ -314,6 +314,8 @@ export interface GoSale {
   paymentState: string;
   customerName?: string;
   customerPhone?: string;
+  /** Receipt QR payload for an unlinked guest sale. */
+  claimCode?: string;
   createdAt: string;
   reward?: SaleRewardResult;
 }
@@ -358,6 +360,8 @@ export interface SaleDTO {
   totalPaise: number;
   customerName?: string;
   customerPhone?: string;
+  /** Receipt QR payload; the buyer scans it in the KOMOLA app to claim rewards. */
+  claimCode?: string;
   cashierId: string;
   operatorName?: string;
   registerId: string;
@@ -404,6 +408,7 @@ export function mapSale(s: GoSale): SaleDTO {
     totalPaise: s.totalMinor,
     customerName: s.customerName || undefined,
     customerPhone: s.customerPhone || undefined,
+    claimCode: s.claimCode || undefined,
     cashierId: s.operatorId,
     operatorName: s.operatorName || undefined,
     registerId: s.registerId,

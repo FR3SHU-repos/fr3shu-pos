@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { QRCodeSVG } from "qrcode.react";
 import type { SaleDTO } from "@/shared/lib/api/sales";
 import { formatPaise } from "@/shared/lib/money";
 import { formatProductQuantity, type SaleUnit } from "@/shared/lib/units";
@@ -138,6 +139,21 @@ export function ReceiptView({
               </div>
             ) : null}
           </dl>
+        </>
+      ) : null}
+
+      {sale.claimCode ? (
+        <>
+          <div className="rcpt-rule" />
+          <div className="rcpt-claim" style={{ textAlign: "center", padding: "6px 0" }}>
+            <div style={{ display: "inline-block", background: "#fff" }}>
+              <QRCodeSVG value={sale.claimCode} size={132} level="M" marginSize={4} bgColor="#ffffff" fgColor="#111214" />
+            </div>
+            <div className="rcpt-thanks">Earn KOMOLA rewards</div>
+            <div className="rcpt-footer-sub">
+              Scan this code in the KOMOLA app within 7 days to add this bill to your account.
+            </div>
+          </div>
         </>
       ) : null}
 

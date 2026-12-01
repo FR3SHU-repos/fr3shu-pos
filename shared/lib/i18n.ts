@@ -39,7 +39,7 @@ const en: Dict = {
   "pos.resume": "Resume held cart",
   "pos.customer_name": "Customer name",
   "pos.customer_phone": "Customer phone",
-  "pos.no_register": "Open a register session before selling.",
+  "pos.no_register": "No register is open. This sale will be recorded without a register.",
   "pos.lot": "Lot",
   "pos.remove": "Remove",
 };

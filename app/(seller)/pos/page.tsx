@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { Search } from "lucide-react";
 import { productsApi } from "@/shared/lib/api";
 import type { ProductDTO } from "@/shared/lib/api/products";
 import toast from "react-hot-toast";
-import { EmptyState, inputCls, primaryBtnCls, Skeleton } from "@/shared/components/ui";
+import { inputCls, Skeleton } from "@/shared/components/ui";
 import { translator, LOCALES, type Locale } from "@/shared/lib/i18n";
 import { toBaseQuantity } from "@/shared/lib/units";
 import { formatPaise } from "@/shared/lib/money";
@@ -150,19 +149,6 @@ export default function PosPage() {
           checkout.setCompleted(null);
           resetCart();
         }}
-      />
-    );
-  }
-
-  if (!session) {
-    return (
-      <EmptyState
-        title={t("pos.no_register")}
-        action={
-          <Link href="/register-sessions" className={primaryBtnCls}>
-            {t("pos.title")} — open register
-          </Link>
-        }
       />
     );
   }

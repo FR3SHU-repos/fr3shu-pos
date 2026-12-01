@@ -29,10 +29,12 @@ export const createSaleSchema = z.object({
   payments: z.array(paymentInputSchema).min(1, "At least one payment is required"),
   cartDiscountPaise: paise.optional(),
   customerName: z.string().max(120).optional(),
+  // Optional for walk-in sales; a typed number must look like a phone.
   customerPhone: z
     .string()
-    .min(1, "Customer mobile number is required")
-    .regex(/^[0-9+\-\s]{6,20}$/, "Invalid phone"),
+    .regex(/^[0-9+\-\s]{6,20}$/, "Invalid phone")
+    .optional()
+    .or(z.literal("")),
   buyerCode: z
     .string()
     .regex(/^BYR-[A-F0-9]{10}$/)

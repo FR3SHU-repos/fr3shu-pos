@@ -245,7 +245,23 @@ describe("offline cash sales", () => {
     );
   });
 
-  it("requires a customer mobile number before creating an offline sale", () => {
+  it("lets a walk-in offline sale skip the customer mobile number", () => {
+    const record = buildOfflineSaleRecord(
+      {
+        scope,
+        session,
+        cashierId: "cashier-1",
+        lines: [line()],
+        cashReceivedPaise: 10000,
+        customerName: "",
+        customerPhone: "",
+      },
+      1,
+    );
+    expect(record.customerPhone).toBe("");
+  });
+
+  it("rejects an invalid optional customer mobile number offline", () => {
     expect(() =>
       buildOfflineSaleRecord(
         {
@@ -255,7 +271,7 @@ describe("offline cash sales", () => {
           lines: [line()],
           cashReceivedPaise: 10000,
           customerName: "Asha",
-          customerPhone: "",
+          customerPhone: "12345",
         },
         1,
       ),
