@@ -39,6 +39,22 @@ export interface RewardLedgerPage {
   nextCursor?: string;
 }
 
+export interface SellerRewardSummary {
+  availableCoins: number;
+  pendingCoins: number;
+  lifetimeEarnedCoins: number;
+  lifetimeRedeemedCoins: number;
+  reversedCoins: number;
+  eligibleRemainderMinor: number;
+  eligibleSalesMinor: number;
+}
+
 export const summary = (): Promise<ApiResult<RewardSummary>> => request("buyer/rewards/summary");
 export const ledger = (cursor?: string, limit = 10): Promise<ApiResult<RewardLedgerPage>> =>
   request("buyer/rewards/ledger", { query: { cursor, limit } });
+
+export const sellerSummary = (): Promise<ApiResult<SellerRewardSummary>> =>
+  request("seller/rewards/summary");
+
+export const sellerLedger = (cursor?: string, limit = 10): Promise<ApiResult<RewardLedgerPage>> =>
+  request("seller/rewards/ledger", { query: { cursor, limit } });

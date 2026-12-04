@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ScanBarcode, TrendingUp, Wallet } from "lucide-react";
-import { registersApi, salesApi } from "@/shared/lib/api";
+import { registersApi, salesApi, rewardsApi } from "@/shared/lib/api";
+import type { SellerRewardSummary } from "@/shared/lib/api/rewards";
 import type { SessionDTO } from "@/shared/lib/api/registers";
 import type { DailySalesTotal, SaleDTO } from "@/shared/lib/api/sales";
 import { usePosUser } from "@/shared/context/PosUserContext";
@@ -26,6 +27,7 @@ export default function DashboardPage() {
   const [sales, setSales] = useState<SaleDTO[]>([]);
   const [offlineSales, setOfflineSales] = useState<OfflineSaleRecord[]>([]);
   const [daily, setDaily] = useState<DailySalesTotal[]>([]);
+  const [sellerRewards, setSellerRewards] = useState<SellerRewardSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,16 +43,18 @@ export default function DashboardPage() {
         orgId: user.orgId,
         locationId: user.locationId,
       };
-      const [ov, sl, dl, local] = await Promise.all([
+      const [ov, sl, dl, sellerRewardResult, local] = await Promise.all([
         registersApi.overview(),
         salesApi.list({ limit: 5 }),
         salesApi.daily(6),
+        rewardsApi.sellerSummary(),
         listOfflineSales(scope),
       ]);
       if (!alive) return;
       if (ov.success && ov.data) setSession(ov.data.currentSession);
       if (sl.success && sl.data) setSales(sl.data.items);
       if (dl.success && dl.data) setDaily(dl.data);
+      if (sellerRewardResult.success && sellerRewardResult.data) setSellerRewards(sellerRewardResult.data);
       setOfflineSales(local);
       setLoading(false);
     };
@@ -178,6 +182,32 @@ export default function DashboardPage() {
               </p>
             </Link>
           </div>
+
+          <section className="rounded-3xl bg-surface-card p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+                  Seller rewards
+                </p>
+                <p className="mt-2 text-3xl font-bold text-foreground-heading">
+                  {sellerRewards?.availableCoins ?? 0} rewards
+                </p>
+                <p className="mt-1 text-sm text-foreground-muted">
+                  Earn 1 reward for every ₹100 of eligible product sales.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-status-success-surface px-3 py-2 text-right">
+                <p className="text-xs font-semibold text-status-success">Lifetime earned</p>
+                <p className="mt-1 text-lg font-bold text-status-success">
+                  {sellerRewards?.lifetimeEarnedCoins ?? 0}
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs text-foreground-muted">
+              Eligible sales: {formatPaise(sellerRewards?.eligibleSalesMinor ?? 0)} · ₹
+              {((sellerRewards?.eligibleRemainderMinor ?? 0) / 100).toFixed(2)} carried toward the next reward
+            </p>
+          </section>
 
           <section className="rounded-3xl bg-surface-card p-5">
             <div className="mb-2 flex items-center justify-between">
