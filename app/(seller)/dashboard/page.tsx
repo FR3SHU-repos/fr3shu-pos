@@ -183,7 +183,7 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          <section className="rounded-3xl bg-surface-card p-5">
+          <Link href="/rewards" className="block rounded-3xl bg-surface-card p-5 transition hover:bg-surface-muted">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
@@ -207,7 +207,7 @@ export default function DashboardPage() {
               Eligible sales: {formatPaise(sellerRewards?.eligibleSalesMinor ?? 0)} · ₹
               {((sellerRewards?.eligibleRemainderMinor ?? 0) / 100).toFixed(2)} carried toward the next reward
             </p>
-          </section>
+          </Link>
 
           <section className="rounded-3xl bg-surface-card p-5">
             <div className="mb-2 flex items-center justify-between">

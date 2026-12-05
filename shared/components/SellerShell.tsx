@@ -19,6 +19,7 @@ import {
   Sun,
   Moon,
   ChevronRight,
+  Star,
 } from "lucide-react";
 // Boxes now labels "Stock"; the old warehouse-style "Inventory & lots" screen is gone.
 import { cx } from "@/shared/lib/utils";
@@ -38,6 +39,7 @@ const NAV = [
   { href: "/products", label: "Products", icon: Package },
   { href: "/stock", label: "Stock", icon: Boxes },
   { href: "/offline-operations", label: "Offline", icon: CloudOff },
+  { href: "/rewards", label: "Rewards", icon: Star },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/groups", label: "Groups", icon: Boxes },
   { href: "/support", label: "Support", icon: HelpCircle },
