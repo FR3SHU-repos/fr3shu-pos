@@ -66,26 +66,31 @@ export default function SellerStallPage() {
 
   if (loading)
     return (
-      <main className="mx-auto max-w-3xl p-4 sm:p-8">
+      <div className="mx-auto max-w-6xl">
         <Skeleton className="h-96 w-full" />
-      </main>
+      </div>
     );
   return (
-    <main className="mx-auto max-w-3xl space-y-5 p-4 pb-32 sm:p-8">
-      <Link href={`/seller/events/${id}`} className={ghostBtnCls}>
-        <ArrowLeft className="h-4 w-4" />
-        Event workspace
-      </Link>
+    <div className="mx-auto max-w-6xl space-y-7">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Seller stall</p>
-        <h1 className="mt-1 text-3xl font-bold">Your event profile</h1>
-        <p className="mt-2 text-sm text-foreground-muted">
+        <Link
+          href={`/seller/events/${id}`}
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground-muted hover:text-foreground-heading"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Event workspace
+        </Link>
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+          Your event profile
+        </h1>
+        <p className="mt-1 text-sm text-foreground-muted">
           Tell visitors what to expect and keep availability current.
         </p>
       </header>
       <form className="space-y-5" onSubmit={save}>
-        <section className={`${cardCls} grid gap-4`}>
-          <label>
+        <section className={`${cardCls} grid gap-4 p-6`}>
+          <h2 className="text-lg font-semibold text-foreground-heading">Stall details</h2>
+          <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
             Stall name
             <input
               className={inputCls}
@@ -94,7 +99,7 @@ export default function SellerStallPage() {
               required
             />
           </label>
-          <label>
+          <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
             Description
             <textarea
               className={inputCls}
@@ -103,7 +108,7 @@ export default function SellerStallPage() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
-          <label>
+          <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
             Contact number
             <input
               className={inputCls}
@@ -113,13 +118,18 @@ export default function SellerStallPage() {
             />
           </label>
         </section>
-        <section className={`${cardCls} space-y-3`}>
+        <section className={`${cardCls} space-y-1 p-6`}>
           <div>
-            <h2 className="text-lg font-bold">Products at this event</h2>
+            <h2 className="text-lg font-semibold text-foreground-heading">
+              Products at this event
+            </h2>
             <p className="text-sm text-foreground-muted">Choose what visitors should see.</p>
           </div>
           {products.map((product) => (
-            <label key={product._id} className="flex items-center gap-3 rounded-xl bg-surface p-3">
+            <label
+              key={product._id}
+              className="flex items-center gap-3 border-b border-border/70 py-3 last:border-b-0"
+            >
               <input
                 type="checkbox"
                 checked={Boolean(chosen[product._id])}
@@ -133,12 +143,14 @@ export default function SellerStallPage() {
                 }
               />
               <span className="min-w-0 flex-1">
-                <strong className="block truncate">{product.name}</strong>
+                <strong className="block truncate text-sm text-foreground-heading">
+                  {product.name}
+                </strong>
                 <span className="text-xs text-foreground-muted">{product.saleUnit}</span>
               </span>
               {chosen[product._id] ? (
                 <select
-                  className="rounded-lg border border-border bg-surface-card px-2 py-2 text-xs"
+                  className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs capitalize"
                   value={chosen[product._id]}
                   onChange={(e) =>
                     setChosen((current) => ({
@@ -158,7 +170,10 @@ export default function SellerStallPage() {
           ))}
         </section>
         {message ? (
-          <p role="status" className="rounded-xl bg-surface-muted p-3 text-sm">
+          <p
+            role="status"
+            className="rounded-xl border border-border bg-surface-muted p-3 text-sm text-foreground-body"
+          >
             {message}
           </p>
         ) : null}
@@ -167,6 +182,6 @@ export default function SellerStallPage() {
           {busy ? "Saving…" : "Save stall"}
         </button>
       </form>
-    </main>
+    </div>
   );
 }

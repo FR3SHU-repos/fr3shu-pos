@@ -199,12 +199,13 @@ export default function StockPage() {
   if (loading) return <SkeletonRows rows={5} />;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-7">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Inventory</p>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-foreground-heading">Stock</h1>
+            <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+              Stock
+            </h1>
             <p className="mt-1 text-sm text-foreground-muted">
               Keep your available quantities and expiry dates up to date.
             </p>
@@ -360,7 +361,7 @@ export default function StockPage() {
         </section>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[340px_340px_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>
           <div className="mb-5 flex items-start gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -524,69 +525,71 @@ export default function StockPage() {
             </button>
           </form>
         </section>
-
-        <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-foreground-heading">Available stock</h2>
-              <p className="mt-1 text-xs text-foreground-muted">
-                Current sellable quantity by product.
-              </p>
-            </div>
-            <Package className="h-5 w-5 text-foreground-muted" />
-          </div>
-          {onHand.length === 0 ? (
-            <EmptyState title="No stock yet" description="Add stock above to start selling." />
-          ) : (
-            <>
-              <ul className="space-y-2 text-sm">
-                {visibleStock.map((r) => (
-                  <li
-                    key={r.productId}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border/70 bg-surface/40 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_7rem_10rem]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-foreground-heading">{r.name}</p>
-                      <p className="mt-0.5 text-xs text-foreground-muted">
-                        {formatProductUnitEquivalence(r.baseUnit, r.basePerSaleUnit)}
-                      </p>
-                    </div>
-                    <span className="text-right text-base font-bold text-primary">
-                      {formatProductUnitCount(r.availableBase, r.basePerSaleUnit)}
-                    </span>
-                    <span className="col-span-2 flex items-center gap-1.5 text-xs text-foreground-muted sm:col-span-1 sm:justify-end">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      {r.expiry
-                        ? `Expires ${new Date(r.expiry).toLocaleDateString("en-IN")}`
-                        : "No expiry"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {stockPages > 1 ? (
-                <Pagination
-                  page={stockPage}
-                  pages={stockPages}
-                  onPageChange={setStockPage}
-                  bordered
-                  label="Stock pages"
-                  className="mt-4"
-                />
-              ) : null}
-            </>
-          )}
-        </section>
       </div>
 
       <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-foreground-heading">Available stock</h2>
+            <p className="mt-1 text-xs text-foreground-muted">
+              Current sellable quantity by product.
+            </p>
+          </div>
+          <Package className="h-5 w-5 text-foreground-muted" />
+        </div>
+        {onHand.length === 0 ? (
+          <EmptyState title="No stock yet" description="Add stock above to start selling." />
+        ) : (
+          <>
+            <div className="hidden grid-cols-[minmax(0,1fr)_10rem_12rem] gap-4 border-b border-border px-2 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-muted sm:grid">
+              <span>Product</span>
+              <span className="text-right">Available</span>
+              <span className="text-right">Expiry</span>
+            </div>
+            <ul className="text-sm">
+              {visibleStock.map((r) => (
+                <li
+                  key={r.productId}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-border/70 px-2 py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_10rem_12rem]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-foreground-heading">{r.name}</p>
+                    <p className="mt-0.5 text-xs text-foreground-muted">
+                      {formatProductUnitEquivalence(r.baseUnit, r.basePerSaleUnit)}
+                    </p>
+                  </div>
+                  <span className="text-right text-base font-bold text-primary">
+                    {formatProductUnitCount(r.availableBase, r.basePerSaleUnit)}
+                  </span>
+                  <span className="col-span-2 flex items-center gap-1.5 text-xs text-foreground-muted sm:col-span-1 sm:justify-end">
+                    <CalendarDays className="h-3.5 w-3.5" />
+                    {r.expiry
+                      ? `Expires ${new Date(r.expiry).toLocaleDateString("en-IN")}`
+                      : "No expiry"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {stockPages > 1 ? (
+              <Pagination
+                page={stockPage}
+                pages={stockPages}
+                onPageChange={setStockPage}
+                bordered
+                label="Stock pages"
+                className="mt-4"
+              />
+            ) : null}
+          </>
+        )}
+      </section>
+
+      <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Inventory audit
-          </p>
-          <h2 className="mt-1 text-lg font-bold text-foreground-heading">Adjusted stock details</h2>
+          <h2 className="text-lg font-bold text-foreground-heading">Adjusted stock details</h2>
           <p className="mt-1 text-sm text-foreground-muted">
-            Every offline stock shortfall is listed here with its server allocation and review
-            status.
+            History of offline sales that used more stock than was recorded, and how each was
+            resolved.
           </p>
         </div>
         {adjustments.length === 0 ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Plus, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { eventsApi } from "@/shared/lib/api";
 import type { OrgEvent, SellerEvent } from "@/shared/lib/api/events";
@@ -12,6 +12,7 @@ import {
   inputCls,
   primaryBtnCls,
   SkeletonRows,
+  StatusBadge,
 } from "@/shared/components/ui";
 
 export default function SellerEventsPage() {
@@ -54,14 +55,13 @@ export default function SellerEventsPage() {
     setBusy(false);
   }
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 pb-32 sm:p-8">
+    <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Seller workspace
-          </p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground-heading">Events</h1>
-          <p className="mt-2 text-sm text-foreground-muted">
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            Events
+          </h1>
+          <p className="mt-1 text-sm text-foreground-muted">
             Run your own event or join one as a seller.
           </p>
         </div>
@@ -71,13 +71,16 @@ export default function SellerEventsPage() {
         </Link>
       </header>
       {message ? (
-        <p role="status" className="rounded-xl bg-surface-muted p-3 text-sm">
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-surface-muted p-3 text-sm text-foreground-body"
+        >
           {message}
         </p>
       ) : null}
       <section className={`${cardCls} space-y-4`}>
         <div>
-          <h2 className="text-lg font-bold">Join an event</h2>
+          <h2 className="text-lg font-semibold text-foreground-heading">Join an event</h2>
           <p className="text-sm text-foreground-muted">Ask the organizer for their share code.</p>
         </div>
         <form className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]" onSubmit={join}>
@@ -85,7 +88,7 @@ export default function SellerEventsPage() {
             className={inputCls}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            placeholder="Event share code"
+            placeholder="Event share code, e.g. VIZ-8K2P"
             required
           />
           <input
@@ -103,22 +106,35 @@ export default function SellerEventsPage() {
         <SkeletonRows rows={4} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
-          <section className={`${cardCls} space-y-3`}>
-            <h2 className="text-lg font-bold">Events you organise</h2>
+          <section className={`${cardCls} space-y-1`}>
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-lg font-semibold text-foreground-heading">Events you organise</h2>
+              {organised.length ? (
+                <span className="text-sm text-foreground-muted">
+                  {organised.length} event{organised.length === 1 ? "" : "s"}
+                </span>
+              ) : null}
+            </div>
             {organised.length ? (
               organised.map((event) => (
                 <Link
                   key={event.id}
                   href={`/seller/events/${event.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 hover:bg-surface-muted"
+                  className="flex items-center gap-4 border-b border-border/70 py-4 last:border-b-0 hover:opacity-90"
                 >
-                  <span>
-                    <strong className="block">{event.name}</strong>
-                    <span className="mt-1 block text-sm text-foreground-muted">
-                      {event.status} · {event.venueName}
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary">
+                    <CalendarDays className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-sm text-foreground-heading">
+                      {event.name}
+                    </strong>
+                    <span className="mt-0.5 block truncate text-xs text-foreground-muted">
+                      {event.venueName}
                     </span>
                   </span>
-                  <CalendarDays className="h-5 w-5 text-primary" />
+                  <StatusBadge status={event.status} />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-foreground-muted" />
                 </Link>
               ))
             ) : (
@@ -129,22 +145,28 @@ export default function SellerEventsPage() {
               />
             )}
           </section>
-          <section className={`${cardCls} space-y-3`}>
-            <h2 className="text-lg font-bold">Events you sell at</h2>
+          <section className={`${cardCls} space-y-1`}>
+            <h2 className="text-lg font-semibold text-foreground-heading">Events you sell at</h2>
             {selling.length ? (
               selling.map((event) => (
                 <Link
                   key={event.id}
                   href={`/seller/events/${event.eventId}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 hover:bg-surface-muted"
+                  className="flex items-center gap-4 border-b border-border/70 py-4 last:border-b-0 hover:opacity-90"
                 >
-                  <span>
-                    <strong className="block">{event.eventName}</strong>
-                    <span className="mt-1 block text-sm text-foreground-muted">
-                      {event.status} · {event.productCount} products
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary">
+                    <Users className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-sm text-foreground-heading">
+                      {event.eventName}
+                    </strong>
+                    <span className="mt-0.5 block truncate text-xs text-foreground-muted">
+                      {event.productCount} products
                     </span>
                   </span>
-                  <Users className="h-5 w-5 text-primary" />
+                  <StatusBadge status={event.status} />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-foreground-muted" />
                 </Link>
               ))
             ) : (
@@ -157,6 +179,6 @@ export default function SellerEventsPage() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }

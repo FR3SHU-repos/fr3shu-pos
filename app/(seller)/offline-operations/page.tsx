@@ -84,20 +84,10 @@ export default function OfflineOperationsPage() {
   if (!user) return null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link
-            href="/dashboard"
-            className="mb-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-foreground-muted hover:text-foreground-body"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Today
-          </Link>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
-            Device operations
-          </p>
-          <h1 className="mt-1 text-3xl font-black tracking-[-0.04em] text-foreground-heading">
+          <h1 className="mt-1 text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
             Offline operations
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-foreground-muted">

@@ -31,6 +31,10 @@ export function SiteHeader() {
     "/stock",
     "/offline-operations",
     "/settings",
+    "/rewards",
+    "/groups",
+    "/appearance",
+    "/seller/events",
   ];
   const isSellerWorkspace = sellerWorkspaceRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),

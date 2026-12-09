@@ -162,7 +162,7 @@ export default function PosPage() {
       <div className="order-2 space-y-5 lg:order-none">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground-heading">
+            <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
               {t("pos.title")}
             </h1>
             <p className="mt-1 text-sm text-foreground-muted">

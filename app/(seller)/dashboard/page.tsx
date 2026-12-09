@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ScanBarcode, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, ScanBarcode, Star, TrendingUp, Wallet } from "lucide-react";
 import { registersApi, salesApi, rewardsApi } from "@/shared/lib/api";
 import type { SellerRewardSummary } from "@/shared/lib/api/rewards";
 import type { SessionDTO } from "@/shared/lib/api/registers";
 import type { DailySalesTotal, SaleDTO } from "@/shared/lib/api/sales";
 import { usePosUser } from "@/shared/context/PosUserContext";
-import { primaryBtnCls, SkeletonRows, StatusBadge } from "@/shared/components/ui";
+import { ghostBtnCls, primaryBtnCls, SkeletonRows, StatusBadge } from "@/shared/components/ui";
 import { formatPaise } from "@/shared/lib/money";
 import {
   listOfflineSales,
@@ -97,10 +97,10 @@ export default function DashboardPage() {
   const needsAttention = offlineAttentionCount > 0;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground-heading">
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
             Good day{user ? `, ${user.name.split(" ")[0]}` : ""}
           </h1>
           <p className="mt-1 text-sm text-foreground-muted">
@@ -128,29 +128,43 @@ export default function DashboardPage() {
         <SkeletonRows rows={3} />
       ) : (
         <>
-          <section className="rounded-3xl bg-surface-card p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-              Sales this session
-            </p>
-            <p className="mt-2 text-5xl font-bold tracking-[-0.03em] text-foreground-heading">
-              {formatPaise(salesToday)}
-            </p>
-            <p className="mt-2 text-sm text-foreground-muted">
-              {(t?.saleCount ?? 0) + offlineSaleCount} sale
-              {(t?.saleCount ?? 0) + offlineSaleCount === 1 ? "" : "s"}
-            </p>
-            <Link href="/pos" className={`${primaryBtnCls} mt-5 w-full sm:w-auto`}>
-              <ScanBarcode className="h-5 w-5" />
-              New sale
-            </Link>
-          </section>
+          <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+            <section className="flex flex-col justify-between rounded-2xl border border-border bg-surface-card p-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+                  Sales this session
+                </p>
+                <p className="mt-3 text-5xl font-bold tracking-[-0.03em] text-foreground-heading">
+                  {formatPaise(salesToday)}
+                </p>
+                <p className="mt-2 text-sm text-foreground-muted">
+                  {(t?.saleCount ?? 0) + offlineSaleCount} sale
+                  {(t?.saleCount ?? 0) + offlineSaleCount === 1 ? "" : "s"}
+                </p>
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/pos" className={primaryBtnCls}>
+                  <ScanBarcode className="h-5 w-5" />
+                  New sale
+                </Link>
+                <Link href="/register-sessions" className={ghostBtnCls}>
+                  Close register
+                </Link>
+              </div>
+            </section>
+            {daily.length > 0 ? (
+              <DailyBars days={daily} />
+            ) : (
+              <section className="grid place-items-center rounded-2xl border border-border bg-surface-card p-6 text-sm text-foreground-muted">
+                Daily totals will show here
+              </section>
+            )}
+          </div>
 
-          {daily.length > 0 ? <DailyBars days={daily} /> : null}
-
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-3">
             <Link
               href="/register-sessions"
-              className="rounded-3xl bg-surface-card p-5 transition hover:bg-surface-muted"
+              className="rounded-2xl border border-border bg-surface-card p-5 transition hover:bg-surface-muted"
             >
               <div className="flex items-center gap-2 text-foreground-muted">
                 <Wallet className="h-5 w-5" />
@@ -167,7 +181,7 @@ export default function DashboardPage() {
             </Link>
             <Link
               href="/offline-operations"
-              className="rounded-3xl bg-surface-card p-5 transition hover:bg-surface-muted"
+              className="rounded-2xl border border-border bg-surface-card p-5 transition hover:bg-surface-muted"
             >
               <div className="flex items-center gap-2 text-foreground-muted">
                 <TrendingUp className="h-5 w-5" />
@@ -182,45 +196,34 @@ export default function DashboardPage() {
                 Saved on this device and synced automatically
               </p>
             </Link>
+            <Link
+              href="/rewards"
+              className="rounded-2xl border border-border bg-surface-card p-5 transition hover:bg-surface-muted"
+            >
+              <div className="flex items-center gap-2 text-foreground-muted">
+                <Star className="h-5 w-5" />
+                <span className="text-xs font-semibold uppercase tracking-[0.12em]">
+                  Seller rewards
+                </span>
+              </div>
+              <p className="mt-3 text-2xl font-bold text-foreground-heading">
+                {sellerRewards?.availableCoins ?? 0} rewards
+              </p>
+              <p className="mt-1 text-xs text-foreground-muted">
+                Lifetime earned {sellerRewards?.lifetimeEarnedCoins ?? 0} · 1 per ₹100 eligible
+              </p>
+            </Link>
           </div>
 
-          <Link
-            href="/rewards"
-            className="block rounded-3xl bg-surface-card p-5 transition hover:bg-surface-muted"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-                  Seller rewards
-                </p>
-                <p className="mt-2 text-3xl font-bold text-foreground-heading">
-                  {sellerRewards?.availableCoins ?? 0} rewards
-                </p>
-                <p className="mt-1 text-sm text-foreground-muted">
-                  Earn 1 reward for every ₹100 of eligible product sales.
-                </p>
-              </div>
-              <div className="rounded-2xl bg-status-success-surface px-3 py-2 text-right">
-                <p className="text-xs font-semibold text-status-success">Lifetime earned</p>
-                <p className="mt-1 text-lg font-bold text-status-success">
-                  {sellerRewards?.lifetimeEarnedCoins ?? 0}
-                </p>
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-foreground-muted">
-              Eligible sales: {formatPaise(sellerRewards?.eligibleSalesMinor ?? 0)} · ₹
-              {((sellerRewards?.eligibleRemainderMinor ?? 0) / 100).toFixed(2)} carried toward the
-              next reward
-            </p>
-          </Link>
-
-          <section className="rounded-3xl bg-surface-card p-5">
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-                Recent sales
-              </h2>
-              <Link href="/pos/history" className="text-sm font-semibold text-primary">
+          <section className="rounded-2xl border border-border bg-surface-card p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-foreground-heading">Recent sales</h2>
+              <Link
+                href="/pos/history"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-primary"
+              >
                 View all
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             {recentSales.length === 0 ? (
@@ -241,7 +244,7 @@ export default function DashboardPage() {
                           ? "/offline-operations"
                           : `/pos/history/${serverSaleId ?? s._id}`
                       }
-                      className="flex min-h-16 items-center justify-between gap-3 rounded-2xl px-2 py-2 hover:bg-surface-muted"
+                      className="flex min-h-16 items-center justify-between gap-3 border-t border-border px-2 py-3 first:border-t-0 hover:bg-surface-muted"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground-heading">
@@ -279,7 +282,10 @@ function DailyBars({ days }: { days: DailySalesTotal[] }) {
   const weekday = (date: string) =>
     new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
   return (
-    <section className="rounded-3xl bg-surface-card p-5" aria-label="Sales for the last six days">
+    <section
+      className="rounded-2xl border border-border bg-surface-card p-6"
+      aria-label="Sales for the last six days"
+    >
       <div className="flex items-baseline justify-between">
         <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
           Last {days.length} days

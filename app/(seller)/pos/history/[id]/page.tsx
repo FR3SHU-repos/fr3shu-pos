@@ -164,7 +164,7 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
   };
 
   return (
-    <div className="mx-auto max-w-md space-y-4">
+    <div className="mx-auto max-w-xl space-y-5">
       <div className="flex items-center justify-between no-print">
         <Link href="/pos/history" className="text-sm text-brand">
           ← Back to history
@@ -182,7 +182,7 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
       </div>
 
       <div className="flex items-center justify-between no-print">
-        <h1 className="text-lg font-semibold text-foreground-heading">{sale.receiptNo}</h1>
+        <h1 className="text-2xl font-bold text-foreground-heading">{sale.receiptNo}</h1>
         <StatusBadge status={sale.status} />
       </div>
 

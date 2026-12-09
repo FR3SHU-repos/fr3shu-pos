@@ -4,11 +4,10 @@ import { Pagination } from "@/shared/components/Pagination";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Search, Share2 } from "lucide-react";
+import { Package, Plus, Search, Share2 } from "lucide-react";
 import { productsApi } from "@/shared/lib/api";
 import type { ProductDTO } from "@/shared/lib/api/products";
 import {
-  cardCls,
   EmptyState,
   inputCls,
   primaryBtnCls,
@@ -22,6 +21,8 @@ export default function ProductsPage() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
+  const [status, setStatus] = useState("all");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [online, setOnline] = useState(true);
@@ -46,7 +47,7 @@ export default function ProductsPage() {
         q: q || undefined,
         page,
         limit: 10,
-        status: "all",
+        status,
         signal: ctrl.signal,
       });
       if (ctrl.signal.aborted) return;
@@ -54,6 +55,7 @@ export default function ProductsPage() {
       if (res.success && res.data) {
         setItems(res.data.items);
         setPages(res.data.meta.totalPages);
+        setTotal(res.data.meta.total ?? null);
       }
       setLoading(false);
     }, 250);
@@ -61,7 +63,7 @@ export default function ProductsPage() {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [q, page]);
+  }, [q, page, status]);
 
   const shareProduct = async (product: ProductDTO) => {
     const url = `${window.location.origin}/products/${product.slug ?? product._id}`;
@@ -79,9 +81,18 @@ export default function ProductsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-foreground-heading">Products</h1>
+    <div className="mx-auto max-w-6xl space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            Products
+          </h1>
+          <p className="mt-1 text-sm text-foreground-muted">
+            {total === null
+              ? "Your catalogue"
+              : `${total} product${total === 1 ? "" : "s"} in your catalogue`}
+          </p>
+        </div>
         {online ? (
           <Link href="/products/new" className={primaryBtnCls}>
             <Plus className="h-4 w-4" />
@@ -106,17 +117,33 @@ export default function ProductsPage() {
         </p>
       ) : null}
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" />
-        <input
-          value={q}
+      <div className="flex flex-wrap gap-3">
+        <div className="relative min-w-60 flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" />
+          <input
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search by product name"
+            className={`${inputCls} pl-10`}
+          />
+        </div>
+        <select
+          value={status}
           onChange={(e) => {
-            setQ(e.target.value);
+            setStatus(e.target.value);
             setPage(1);
           }}
-          placeholder="Search by product name"
-          className={`${inputCls} pl-9`}
-        />
+          aria-label="Filter by status"
+          className={`${inputCls} !w-48`}
+        >
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="archived">Archived</option>
+        </select>
       </div>
 
       {message && (
@@ -150,58 +177,77 @@ export default function ProductsPage() {
           }
         />
       ) : (
-        <div className={`${cardCls} p-3 sm:p-4`}>
-          <ul className="space-y-2">
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface-card">
+          <div className="hidden grid-cols-[minmax(0,2.6fr)_1fr_1fr_1fr_44px] gap-4 border-b border-border px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-muted md:grid">
+            <span>Product</span>
+            <span>Organic status</span>
+            <span>Status</span>
+            <span className="text-right">Price</span>
+            <span />
+          </div>
+          <ul>
             {items.map((p) => (
               <li
                 key={p._id}
-                className="group grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border/70 bg-surface-card px-3 py-3 transition hover:border-primary/40 hover:shadow-sm sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-4 sm:px-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-border/70 px-6 py-4 last:border-b-0 hover:bg-surface-muted/40 md:grid-cols-[minmax(0,2.6fr)_1fr_1fr_1fr_44px]"
               >
-                <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl bg-surface sm:h-16 sm:w-16">
-                  {p.imageUrl ? (
-                    <Image
-                      src={p.imageUrl}
-                      alt=""
-                      width={64}
-                      height={64}
-                      unoptimized
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-xs font-medium text-foreground-muted">No image</span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <Link
-                    href={`/products/${p.slug ?? p._id}`}
-                    className="block truncate text-base font-semibold text-brand transition group-hover:text-primary"
-                  >
-                    {p.name}
-                  </Link>
-                  <p className="mt-1 truncate text-xs text-foreground-muted sm:text-sm">
-                    {p.sku} <span aria-hidden="true">·</span> {p.saleUnit}
-                    {p.barcode ? ` · ${p.barcode}` : ""}
-                  </p>
-                </div>
-                <div className="col-span-2 flex items-center justify-between gap-3 border-t border-border/60 pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <StatusBadge status={p.organicStatus} />
-                    <StatusBadge status={p.status} />
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-muted">
+                    {p.imageUrl ? (
+                      <Image
+                        src={p.imageUrl}
+                        alt=""
+                        width={48}
+                        height={48}
+                        unoptimized
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <Package className="h-5 w-5 text-foreground-muted" />
+                    )}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="shrink-0 text-base font-bold text-foreground-heading">
-                      {typeof p.basePricePaise === "number" ? formatPaise(p.basePricePaise) : "—"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void shareProduct(p)}
-                      className="grid h-9 w-9 place-items-center rounded-full bg-surface text-foreground-muted hover:text-primary"
-                      aria-label={`Share ${p.name}`}
-                      title="Share product"
+                  <div className="min-w-0">
+                    <Link
+                      href={`/products/${p.slug ?? p._id}`}
+                      className="block truncate text-sm font-semibold text-foreground-heading hover:text-primary"
                     >
-                      <Share2 className="h-4 w-4" />
-                    </button>
+                      {p.name}
+                    </Link>
+                    <p className="mt-0.5 truncate text-xs text-foreground-muted">
+                      {p.sku} <span aria-hidden="true">·</span> {p.saleUnit}
+                      {p.barcode ? ` · ${p.barcode}` : ""}
+                    </p>
                   </div>
+                </div>
+                <div className="hidden md:block">
+                  <StatusBadge status={p.organicStatus} />
+                </div>
+                <div className="hidden md:block">
+                  <StatusBadge status={p.status} />
+                </div>
+                <span className="text-right text-sm font-bold text-foreground-heading">
+                  {typeof p.basePricePaise === "number" ? formatPaise(p.basePricePaise) : "—"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void shareProduct(p)}
+                  className="hidden h-9 w-9 place-items-center rounded-full text-foreground-muted hover:bg-surface-muted hover:text-primary md:grid"
+                  aria-label={`Share ${p.name}`}
+                  title="Share product"
+                >
+                  <Share2 className="h-4 w-4" />
+                </button>
+                <div className="col-span-2 flex flex-wrap items-center gap-1.5 md:hidden">
+                  <StatusBadge status={p.organicStatus} />
+                  <StatusBadge status={p.status} />
+                  <button
+                    type="button"
+                    onClick={() => void shareProduct(p)}
+                    className="ml-auto grid h-9 w-9 place-items-center rounded-full text-foreground-muted hover:text-primary"
+                    aria-label={`Share ${p.name}`}
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
                 </div>
               </li>
             ))}
