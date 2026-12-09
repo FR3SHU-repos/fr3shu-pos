@@ -7,7 +7,9 @@ import toast from "react-hot-toast";
 import { campaignsApi, rewardsApi } from "@/shared/lib/api";
 import type { BuyerRewardClaim, BuyerCampaign } from "@/shared/lib/api/campaigns";
 import type { RewardSummary } from "@/shared/lib/api/rewards";
-import { cardCls, Skeleton } from "@/shared/components/ui";
+import { Skeleton } from "@/shared/components/ui";
+
+const cardCls = "rounded-2xl border border-border bg-surface-card p-6";
 import { copyText } from "@/shared/lib/clipboard";
 
 export default function BuyerWalletPage() {
@@ -41,17 +43,19 @@ export default function BuyerWalletPage() {
     );
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl bg-background p-4 pb-32 sm:p-8 sm:pb-32 xl:pb-8">
-      <header className="mb-5">
-        <h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground-heading">Wallet</h1>
-        <p className="mt-1 text-sm text-foreground-muted">Your points and claimed rewards.</p>
+    <main className="mx-auto min-h-screen max-w-6xl bg-background p-4 pb-32 sm:p-8 sm:pb-32 lg:px-10 lg:py-8 lg:pb-8">
+      <header className="mb-7">
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+          Wallet
+        </h1>
+        <p className="mt-1 text-[15px] text-foreground-muted">Your points and claimed rewards.</p>
       </header>
       {error ? (
         <p role="alert" className="mb-4 rounded-lg bg-status-danger-surface p-4 text-status-danger">
           {error}
         </p>
       ) : null}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Wallet balances">
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Wallet balances">
         <WalletMetric
           icon={<Coins />}
           label="Available points"
@@ -70,94 +74,101 @@ export default function BuyerWalletPage() {
           value={(summary?.lifetimeRedeemedCoins ?? 0).toLocaleString("en-IN")}
         />
       </section>
-      <section className={`${cardCls} mt-4`} aria-labelledby="claimed-title">
-        <div className="mb-4 flex items-center gap-2">
-          <WalletCards className="h-6 w-6 text-primary" />
-          <h2 id="claimed-title" className="text-xl font-semibold text-foreground-heading">
-            Claimed rewards
-          </h2>
-        </div>
-        {claims.length === 0 ? (
-          <p className="text-sm text-foreground-muted">
-            Rewards you claim will appear here automatically.
-          </p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {claims.map((claim) => (
-              <ClaimRow
-                key={claim.id}
-                claim={claim}
-                confirming={confirmingClaim === claim.id}
-                onConfirm={async () => {
-                  setConfirmingClaim(claim.id);
-                  const result = await campaignsApi.confirmReceipt(claim.id);
-                  setConfirmingClaim(null);
-                  if (!result.success || !result.data) {
-                    setError(result.message || "Could not confirm reward receipt.");
-                    return;
-                  }
-                  setClaims((current) =>
-                    current.map((item) =>
-                      item.id === claim.id
-                        ? {
-                            ...item,
-                            status: "confirmed",
-                            confirmedAt: result.data!.confirmedAt,
-                          }
-                        : item,
-                    ),
-                  );
-                }}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className={`${cardCls} mt-4`} aria-labelledby="available-title">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 id="available-title" className="text-xl font-semibold text-foreground-heading">
-              Available rewards
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_336px] lg:items-start">
+        <section className={cardCls} aria-labelledby="claimed-title">
+          <div className="mb-4 flex items-center gap-2">
+            <WalletCards className="h-6 w-6 text-primary" />
+            <h2 id="claimed-title" className="text-xl font-semibold text-foreground-heading">
+              Claimed rewards
             </h2>
-            <p className="mt-1 text-sm text-foreground-muted">
-              Published campaigns available for your registered location.
-            </p>
           </div>
-          <Link
-            href="/buyer/campaigns"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-          >
-            View all
-          </Link>
-        </div>
-        {available.length === 0 ? (
-          <p className="text-sm text-foreground-muted">There are no available rewards right now.</p>
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {available.slice(0, 6).map((campaign) => (
-              <li key={campaign.id} className="rounded-2xl bg-surface-muted bg-surface p-4">
-                <Link
-                  href={`/buyer/campaigns/${campaign.slug}`}
-                  className="font-bold text-foreground-heading hover:text-primary"
+          {claims.length === 0 ? (
+            <p className="text-sm text-foreground-muted">
+              Rewards you claim will appear here automatically.
+            </p>
+          ) : (
+            <ul className="space-y-4">
+              {claims.map((claim) => (
+                <ClaimRow
+                  key={claim.id}
+                  claim={claim}
+                  confirming={confirmingClaim === claim.id}
+                  onConfirm={async () => {
+                    setConfirmingClaim(claim.id);
+                    const result = await campaignsApi.confirmReceipt(claim.id);
+                    setConfirmingClaim(null);
+                    if (!result.success || !result.data) {
+                      setError(result.message || "Could not confirm reward receipt.");
+                      return;
+                    }
+                    setClaims((current) =>
+                      current.map((item) =>
+                        item.id === claim.id
+                          ? {
+                              ...item,
+                              status: "confirmed",
+                              confirmedAt: result.data!.confirmedAt,
+                            }
+                          : item,
+                      ),
+                    );
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className={cardCls} aria-labelledby="available-title">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 id="available-title" className="text-xl font-semibold text-foreground-heading">
+                Available rewards
+              </h2>
+              <p className="mt-1 text-sm text-foreground-muted">
+                Published campaigns available for your registered location.
+              </p>
+            </div>
+            <Link
+              href="/buyer/campaigns"
+              className="inline-flex h-9 shrink-0 items-center rounded-xl border border-border bg-surface-muted px-3.5 text-sm font-semibold text-foreground-heading"
+            >
+              View all offers
+            </Link>
+          </div>
+          {available.length === 0 ? (
+            <p className="text-sm text-foreground-muted">
+              There are no available rewards right now.
+            </p>
+          ) : (
+            <ul className="grid gap-3">
+              {available.slice(0, 6).map((campaign) => (
+                <li
+                  key={campaign.id}
+                  className="rounded-xl border border-border bg-surface-muted px-4 py-3.5"
                 >
-                  {campaign.title}
-                </Link>
-                <p className="mt-1 text-sm text-foreground-muted">
-                  Offered by {campaign.providerName} · {campaign.points.toLocaleString("en-IN")}{" "}
-                  points
-                </p>
-                {campaign.buyerClaim ? (
-                  <p className="mt-2 text-xs font-semibold text-primary">Already applied</p>
-                ) : (
-                  <p className="mt-2 text-xs text-foreground-muted">
-                    {campaign.claimsRemaining} remaining
+                  <Link
+                    href={`/buyer/campaigns/${campaign.slug}`}
+                    className="font-bold text-foreground-heading hover:text-primary"
+                  >
+                    {campaign.title}
+                  </Link>
+                  <p className="mt-1 text-sm text-foreground-muted">
+                    Offered by {campaign.providerName} · {campaign.points.toLocaleString("en-IN")}{" "}
+                    points
                   </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  {campaign.buyerClaim ? (
+                    <p className="mt-2 text-xs font-semibold text-primary">Already applied</p>
+                  ) : (
+                    <p className="mt-2 text-xs text-foreground-muted">
+                      {campaign.claimsRemaining} remaining
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
@@ -174,13 +185,15 @@ function WalletMetric({
   hero?: boolean;
 }) {
   return (
-    <div className={`rounded-3xl bg-surface-card p-5 ${hero ? "col-span-2 lg:col-span-1" : ""}`}>
+    <div
+      className={`rounded-2xl border p-5 ${hero ? "col-span-2 border-primary/30 bg-primary/10 lg:col-span-1" : "border-border bg-surface-card"}`}
+    >
       <div className="flex items-center gap-2 text-primary">
         {icon}
         <p className="m-0 text-sm font-semibold text-foreground-muted">{label}</p>
       </div>
       <p
-        className={`m-0 mt-3 font-bold tracking-[-0.02em] text-foreground-heading ${hero ? "text-5xl" : "text-3xl"}`}
+        className={`m-0 mt-3 font-bold tracking-[-0.02em] text-foreground-heading text-[28px] leading-9`}
       >
         {value}
       </p>
@@ -242,7 +255,7 @@ function ClaimRow({
   }
 
   return (
-    <li className="py-4">
+    <li className="rounded-xl border border-border bg-surface-muted p-[18px]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link
@@ -255,11 +268,11 @@ function ClaimRow({
             Offered by {claim.campaign.providerName} · {claim.points.toLocaleString("en-IN")} points
           </p>
         </div>
-        <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-bold text-primary">
+        <span className="inline-flex h-6 items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 text-xs font-semibold text-primary">
           {status}
         </span>
       </div>
-      <div className="mt-3 rounded-xl bg-surface p-3 text-sm">
+      <div className="mt-3 text-sm">
         <p className="font-bold text-foreground-heading">
           Claim code: <span className="font-mono text-primary">{claim.claimCode}</span>
         </p>
@@ -270,7 +283,7 @@ function ClaimRow({
         <button
           type="button"
           onClick={() => void shareVerificationDetails()}
-          className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-surface-muted bg-surface-card px-3 py-2 text-xs font-bold text-foreground-heading hover:border-primary hover:text-primary"
+          className="mt-3 inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-surface-card px-3.5 text-sm font-semibold text-foreground-heading hover:border-primary hover:text-primary"
         >
           <Share2 className="h-4 w-4" />
           Share verification details

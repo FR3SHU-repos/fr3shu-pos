@@ -14,6 +14,7 @@ export * as campaignsApi from "./campaigns";
 export * as receiptsApi from "./receipts";
 export * as bootstrapApi from "./bootstrap";
 export * as groupsApi from "./groups";
+export * as eventsApi from "./events";
 export * as customersApi from "./customers";
 export { request } from "./client";
 export type { ApiResult } from "./client";

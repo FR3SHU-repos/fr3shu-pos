@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { salesApi } from "@/shared/lib/api";
 import type { SaleDetail } from "@/shared/lib/api/sales";
 import { useApi } from "@/shared/hooks/useApi";
-import { ghostBtnCls, Skeleton, StatusBadge } from "@/shared/components/ui";
+import { ghostBtnCls, primaryBtnCls, Skeleton, StatusBadge } from "@/shared/components/ui";
 import { ReceiptView } from "@/shared/components/pos/ReceiptView";
 import { formatPaise } from "@/shared/lib/money";
 import { buildWhatsAppReceiptUrl } from "@/shared/lib/whatsapp-share";
@@ -25,16 +25,26 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
     mutate: setDetail,
   } = useApi<SaleDetail>(() => salesApi.get(id), [id], { keepData: false });
   const [editingPhone, setEditingPhone] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState(false);
+  const [customerNameInput, setCustomerNameInput] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [savingPhone, setSavingPhone] = useState(false);
   const [action, setAction] = useState<"void" | "return" | null>(null);
   const [actionReason, setActionReason] = useState("");
   const [returnQty, setReturnQty] = useState<Record<number, string>>({});
   const [actionBusy, setActionBusy] = useState(false);
+  const [reasonOptions, setReasonOptions] = useState<salesApi.SaleReason[]>([]);
 
   useEffect(() => {
     if (loadError) toast.error(loadError);
   }, [loadError]);
+
+  useEffect(() => {
+    if (!action) return;
+    void salesApi.reasons(action).then((result) => {
+      if (result.success && result.data) setReasonOptions(result.data.items);
+    });
+  }, [action]);
 
   if (loading) return <Skeleton className="h-96 w-full max-w-md" />;
   if (!detail) return <p className="text-sm text-foreground-muted">Sale not found.</p>;
@@ -56,6 +66,28 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
   const startPhoneEdit = () => {
     setPhoneInput((sale.customerPhone ?? "").replace(/\D/g, "").slice(-10));
     setEditingPhone(true);
+  };
+  const startCustomerEdit = () => {
+    setCustomerNameInput(sale.customerName ?? "");
+    setPhoneInput((sale.customerPhone ?? "").replace(/\D/g, "").slice(-10));
+    setEditingCustomer(true);
+  };
+  const saveCustomer = async () => {
+    if (customerNameInput.trim().length < 1 || !normalizeIndianMobile(phoneInput)) {
+      toast.error("Enter a customer name and valid 10-digit Indian mobile number.");
+      return;
+    }
+    setSavingPhone(true);
+    const response = await salesApi.updateCustomer(id, {
+      customerName: customerNameInput.trim(),
+      customerPhone: phoneInput,
+    });
+    setSavingPhone(false);
+    if (!response.success || !response.data)
+      return toast.error(response.message || "Could not update the receipt customer.");
+    setDetail((current) => (current ? { ...current, sale: response.data! } : current));
+    setEditingCustomer(false);
+    toast.success("Receipt customer updated");
   };
   const savePhone = async () => {
     if (!normalizeIndianMobile(phoneInput)) {
@@ -157,16 +189,65 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
       <div className="rounded-xl border border-border bg-surface-card p-4 text-sm no-print">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-foreground-heading">Customer phone</h2>
-            <p className="text-foreground-muted">{sale.customerPhone || "Not recorded"}</p>
+            <h2 className="font-semibold text-foreground-heading">Receipt customer</h2>
+            <p className="text-foreground-muted">
+              {sale.customerName || "Guest"} · {sale.customerPhone || "No phone recorded"}
+            </p>
           </div>
-          {!editingPhone ? (
-            <button type="button" className={ghostBtnCls} onClick={startPhoneEdit}>
-              <Pencil className="h-4 w-4" />
-              Edit phone
-            </button>
+          {!editingPhone && !editingCustomer ? (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={ghostBtnCls} onClick={startCustomerEdit}>
+                <Pencil className="h-4 w-4" />
+                Edit customer
+              </button>
+              <button type="button" className={ghostBtnCls} onClick={startPhoneEdit}>
+                <Pencil className="h-4 w-4" />
+                Edit phone
+              </button>
+            </div>
           ) : null}
         </div>
+        {editingCustomer ? (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-medium">
+              Customer name
+              <input
+                className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                value={customerNameInput}
+                onChange={(e) => setCustomerNameInput(e.target.value)}
+                maxLength={80}
+              />
+            </label>
+            <label className="text-xs font-medium">
+              Indian mobile number
+              <input
+                className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                inputMode="numeric"
+                maxLength={10}
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10))}
+              />
+            </label>
+            <div className="flex gap-2 sm:col-span-2">
+              <button
+                type="button"
+                className={primaryBtnCls}
+                disabled={savingPhone}
+                onClick={() => void saveCustomer()}
+              >
+                {savingPhone ? "Saving…" : "Save customer"}
+              </button>
+              <button
+                type="button"
+                className={ghostBtnCls}
+                disabled={savingPhone}
+                onClick={() => setEditingCustomer(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
         {editingPhone ? (
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <label className="min-w-52 flex-1 text-xs font-medium text-foreground-body">
@@ -279,14 +360,19 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
             ) : null}
             <label className="block text-xs font-medium text-foreground-body">
               Reason
-              <input
-                className={`${"mt-1 w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground-heading"}`}
+              <select
+                className="mt-1 w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground-heading"
                 value={actionReason}
                 onChange={(event) => setActionReason(event.target.value)}
-                placeholder={
-                  action === "void" ? "Duplicate or incorrect sale" : "Customer return reason"
-                }
-              />
+              >
+                <option value="">Choose a reason</option>
+                {reasonOptions.map((option) => (
+                  <option key={option.code} value={option.label}>
+                    {option.label}
+                  </option>
+                ))}
+                <option value="other">Other</option>
+              </select>
             </label>
             <button
               type="button"

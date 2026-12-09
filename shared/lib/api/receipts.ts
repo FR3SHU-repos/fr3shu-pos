@@ -83,3 +83,6 @@ export const claimable = (): Promise<ApiResult<{ items: ReceiptClaimCandidate[] 
 
 export const claim = (id: string): Promise<ApiResult<BuyerReceiptDetail>> =>
   request(`buyer/receipt-claims/${encodeURIComponent(id)}/claim`, { method: "POST" });
+
+export const claimByScan = (code: string): Promise<ApiResult<BuyerReceiptDetail>> =>
+  request("buyer/receipt-claims/scan", { method: "POST", body: { code } });

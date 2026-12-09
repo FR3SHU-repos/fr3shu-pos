@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { identityApi, receiptsApi } from "@/shared/lib/api";
 import type { ReceiptMatches } from "@/shared/lib/api/receipts";
@@ -150,214 +152,276 @@ export default function BuyerDetailsForm({ edit = false }: { edit?: boolean }) {
     router.replace("/buyer");
   }
 
+  const intro = (
+    <>
+      <p className="mt-1 text-[15px] text-foreground-muted">
+        Sellers use these details to attach receipts and rewards to your account.
+      </p>
+      {matches?.verifiedPhone && matches.linkedCount + matches.pendingCount > 0 ? (
+        <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
+          We found {matches.linkedCount + matches.pendingCount} receipts for your verified mobile
+          number.
+          {matches.pendingCount > 0 ? ` ${matches.pendingCount} need your review.` : ""}
+        </p>
+      ) : null}
+    </>
+  );
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4 pb-32 xl:pb-4">
-      <form onSubmit={submit} className={`${cardCls} w-full max-w-md space-y-5`}>
-        <div>
-          <p className="font-semibold text-primary">Buyer profile</p>
-          <h1 className="mt-1 text-2xl font-semibold">
-            {edit ? "Edit your details" : "Your details"}
+    <main
+      className={
+        edit
+          ? "mx-auto min-h-screen max-w-6xl space-y-7 bg-background p-4 pb-32 sm:p-8 lg:px-10 lg:py-8 lg:pb-8"
+          : "flex min-h-screen items-center justify-center bg-background p-4 pb-32 xl:pb-4"
+      }
+    >
+      {edit ? (
+        <header>
+          <Link
+            href="/buyer/profile"
+            className="mb-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground-muted hover:text-foreground-heading"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            My profile
+          </Link>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            Edit your details
           </h1>
-          <p className="mt-2 text-sm text-foreground-muted">
-            Sellers use these details to attach receipts and rewards to your account. Guest
-            purchases recorded with this mobile number become available after you verify the number
-            through KOMOLA sign-in.
-          </p>
-          {matches?.verifiedPhone && matches.linkedCount + matches.pendingCount > 0 ? (
-            <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
-              We found {matches.linkedCount + matches.pendingCount} receipts for your verified
-              mobile number.
-              {matches.pendingCount > 0 ? ` ${matches.pendingCount} need your review.` : ""}
-            </p>
+          {intro}
+        </header>
+      ) : null}
+      <div
+        className={
+          edit ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_296px] lg:items-start" : "w-full max-w-md"
+        }
+      >
+        <form
+          onSubmit={submit}
+          className={`${cardCls} ${edit ? "space-y-7 !rounded-2xl border border-border p-8" : "w-full space-y-5"}`}
+        >
+          {!edit ? (
+            <div>
+              <p className="font-semibold text-primary">Buyer profile</p>
+              <h1 className="mt-1 text-2xl font-semibold">Your details</h1>
+              <p className="mt-2 text-sm text-foreground-muted">
+                Sellers use these details to attach receipts and rewards to your account. Guest
+                purchases recorded with this mobile number become available after you verify the
+                number through KOMOLA sign-in.
+              </p>
+              {matches?.verifiedPhone && matches.linkedCount + matches.pendingCount > 0 ? (
+                <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
+                  We found {matches.linkedCount + matches.pendingCount} receipts for your verified
+                  mobile number.
+                  {matches.pendingCount > 0 ? ` ${matches.pendingCount} need your review.` : ""}
+                </p>
+              ) : null}
+            </div>
           ) : null}
-        </div>
-        <div>
-          <label className="block text-sm font-semibold" htmlFor="buyer-name">
-            Full name <span className="text-primary">*</span>
-          </label>
-          <input
-            id="buyer-name"
-            className={inputCls}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            minLength={2}
-            autoComplete="name"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold" htmlFor="buyer-phone">
-            Mobile number <span className="text-primary">*</span>
-          </label>
-          <input
-            id="buyer-phone"
-            className={inputCls}
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            placeholder="98765 43210"
-            maxLength={10}
-            pattern="[6-9][0-9]{9}"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))}
-            required
-          />
-          <p className="mt-1.5 text-xs text-foreground-muted">
-            Enter 10 digits. This number is used for seller contact, sign-in, and rewards.
-          </p>
-        </div>
-        <div>
-          <label className="block text-sm font-semibold" htmlFor="buyer-location">
-            Location <span className="text-primary">*</span>
-          </label>
-          <select
-            id="buyer-location"
-            className={inputCls}
-            value={locationCode}
-            onChange={(event) => {
-              setLocationCode(event.target.value);
-              const selected = LOCALITIES.find((location) => location.code === event.target.value);
-              if (selected) setCity(selected.name);
-            }}
-            required
-          >
-            {LOCALITIES.map((location) => (
-              <option key={location.code} value={location.code}>
-                {location.name}
-              </option>
-            ))}
-          </select>
-          <p className="mt-1.5 text-xs text-foreground-muted">
-            You will see rewards and offers enabled for this location.
-          </p>
-        </div>
-        <fieldset className="space-y-4 rounded-2xl bg-surface-muted p-4">
-          <legend className="px-1 text-sm font-semibold">
-            Address <span className="text-primary">*</span>
-          </legend>
           <div>
-            <label className="block text-sm font-semibold" htmlFor="buyer-line1">
-              Address line 1 <span className="text-primary">*</span>
+            <label className="block text-sm font-semibold" htmlFor="buyer-name">
+              Full name <span className="text-primary">*</span>
             </label>
             <input
-              id="buyer-line1"
+              id="buyer-name"
               className={inputCls}
-              value={line1}
-              onChange={(event) => setLine1(event.target.value)}
-              autoComplete="address-line1"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               required
+              minLength={2}
+              autoComplete="name"
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold" htmlFor="buyer-line2">
-              Address line 2{" "}
-              <span className="text-xs font-normal text-foreground-muted">(optional)</span>
+            <label className="block text-sm font-semibold" htmlFor="buyer-phone">
+              Mobile number <span className="text-primary">*</span>
             </label>
             <input
-              id="buyer-line2"
+              id="buyer-phone"
               className={inputCls}
-              value={line2}
-              onChange={(event) => setLine2(event.target.value)}
-              autoComplete="address-line2"
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-semibold" htmlFor="buyer-city">
-                City <span className="text-primary">*</span>
-              </label>
-              <input
-                id="buyer-city"
-                className={inputCls}
-                value={city}
-                onChange={(event) => setCity(event.target.value)}
-                autoComplete="address-level2"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold" htmlFor="buyer-state">
-                State <span className="text-primary">*</span>
-              </label>
-              <input
-                id="buyer-state"
-                className={inputCls}
-                value={state}
-                onChange={(event) => setState(event.target.value)}
-                autoComplete="address-level1"
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-semibold" htmlFor="buyer-postal-code">
-              PIN code <span className="text-primary">*</span>
-            </label>
-            <input
-              id="buyer-postal-code"
-              className={inputCls}
-              value={postalCode}
-              onChange={(event) => setPostalCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              type="tel"
               inputMode="numeric"
-              autoComplete="postal-code"
-              maxLength={6}
+              autoComplete="tel-national"
+              placeholder="98765 43210"
+              maxLength={10}
+              pattern="[6-9][0-9]{9}"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, 10))}
               required
             />
+            <p className="mt-1.5 text-xs text-foreground-muted">
+              Enter 10 digits. This number is used for seller contact, sign-in, and rewards.
+            </p>
           </div>
-        </fieldset>
-        {!edit ? (
-          <fieldset className="space-y-3 rounded-2xl bg-surface-muted bg-surface p-4">
-            <legend className="px-1 text-sm font-semibold">Privacy choices</legend>
-            <label className="flex items-start gap-3 text-sm text-foreground-muted">
+          <div>
+            <label className="block text-sm font-semibold" htmlFor="buyer-location">
+              Location <span className="text-primary">*</span>
+            </label>
+            <select
+              id="buyer-location"
+              className={inputCls}
+              value={locationCode}
+              onChange={(event) => {
+                setLocationCode(event.target.value);
+                const selected = LOCALITIES.find(
+                  (location) => location.code === event.target.value,
+                );
+                if (selected) setCity(selected.name);
+              }}
+              required
+            >
+              {LOCALITIES.map((location) => (
+                <option key={location.code} value={location.code}>
+                  {location.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs text-foreground-muted">
+              You will see rewards and offers enabled for this location.
+            </p>
+          </div>
+          <fieldset className="space-y-4 rounded-2xl bg-surface-muted p-4">
+            <legend className="px-1 text-sm font-semibold">
+              Address <span className="text-primary">*</span>
+            </legend>
+            <div>
+              <label className="block text-sm font-semibold" htmlFor="buyer-line1">
+                Address line 1 <span className="text-primary">*</span>
+              </label>
               <input
-                type="checkbox"
-                className="mt-1 h-4 w-4 accent-primary"
-                checked={coreServiceConsent}
-                onChange={(event) => setCoreServiceConsent(event.target.checked)}
+                id="buyer-line1"
+                className={inputCls}
+                value={line1}
+                onChange={(event) => setLine1(event.target.value)}
+                autoComplete="address-line1"
                 required
               />
-              <span>
-                I agree that KOMOLA may use my name, mobile number, location, and address to create
-                my buyer account, connect purchases, issue receipts and rewards, show location-based
-                offers, and fulfill reward claims.{" "}
-                <a
-                  href="/privacy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-primary underline"
-                >
-                  Read the privacy notice
-                </a>
-                . <span className="text-primary">*</span>
-              </span>
-            </label>
-            <label className="flex items-start gap-3 text-sm text-foreground-muted">
+            </div>
+            <div>
+              <label className="block text-sm font-semibold" htmlFor="buyer-line2">
+                Address line 2{" "}
+                <span className="text-xs font-normal text-foreground-muted">(optional)</span>
+              </label>
               <input
-                type="checkbox"
-                className="mt-1 h-4 w-4 accent-primary"
-                checked={marketIntelligenceConsent}
-                onChange={(event) => setMarketIntelligenceConsent(event.target.checked)}
+                id="buyer-line2"
+                className={inputCls}
+                value={line2}
+                onChange={(event) => setLine2(event.target.value)}
+                autoComplete="address-line2"
               />
-              <span>
-                I allow KOMOLA to use pseudonymised purchase and location patterns to build
-                aggregated agricultural market insights and improve the service. This is optional
-                and can be withdrawn later.
-              </span>
-            </label>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-semibold" htmlFor="buyer-city">
+                  City <span className="text-primary">*</span>
+                </label>
+                <input
+                  id="buyer-city"
+                  className={inputCls}
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                  autoComplete="address-level2"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold" htmlFor="buyer-state">
+                  State <span className="text-primary">*</span>
+                </label>
+                <input
+                  id="buyer-state"
+                  className={inputCls}
+                  value={state}
+                  onChange={(event) => setState(event.target.value)}
+                  autoComplete="address-level1"
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold" htmlFor="buyer-postal-code">
+                PIN code <span className="text-primary">*</span>
+              </label>
+              <input
+                id="buyer-postal-code"
+                className={inputCls}
+                value={postalCode}
+                onChange={(event) =>
+                  setPostalCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={6}
+                required
+              />
+            </div>
           </fieldset>
-        ) : null}
-        {error && (
-          <p
-            role="alert"
-            className="rounded-lg bg-status-danger-surface p-3 text-sm text-status-danger"
+          {!edit ? (
+            <fieldset className="space-y-3 rounded-2xl bg-surface-muted bg-surface p-4">
+              <legend className="px-1 text-sm font-semibold">Privacy choices</legend>
+              <label className="flex items-start gap-3 text-sm text-foreground-muted">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-primary"
+                  checked={coreServiceConsent}
+                  onChange={(event) => setCoreServiceConsent(event.target.checked)}
+                  required
+                />
+                <span>
+                  I agree that KOMOLA may use my name, mobile number, location, and address to
+                  create my buyer account, connect purchases, issue receipts and rewards, show
+                  location-based offers, and fulfill reward claims.{" "}
+                  <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-primary underline"
+                  >
+                    Read the privacy notice
+                  </a>
+                  . <span className="text-primary">*</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 text-sm text-foreground-muted">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-primary"
+                  checked={marketIntelligenceConsent}
+                  onChange={(event) => setMarketIntelligenceConsent(event.target.checked)}
+                />
+                <span>
+                  I allow KOMOLA to use pseudonymised purchase and location patterns to build
+                  aggregated agricultural market insights and improve the service. This is optional
+                  and can be withdrawn later.
+                </span>
+              </label>
+            </fieldset>
+          ) : null}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-status-danger-surface p-3 text-sm text-status-danger"
+            >
+              {error}
+            </p>
+          )}
+          <button
+            className={`${primaryBtnCls} min-h-12 ${edit ? "w-full sm:w-auto sm:min-w-[180px]" : "w-full"}`}
+            disabled={busy || !canEdit}
           >
-            {error}
-          </p>
-        )}
-        <button className={`${primaryBtnCls} min-h-12 w-full`} disabled={busy || !canEdit}>
-          {busy ? "Saving…" : edit ? "Save changes" : "Save and continue"}
-        </button>
-      </form>
+            {busy ? "Saving…" : edit ? "Save changes" : "Save and continue"}
+          </button>
+        </form>
+        {edit ? (
+          <aside className="space-y-3 rounded-2xl border border-border bg-surface-card p-6">
+            <Lock className="h-[22px] w-[22px] text-primary" aria-hidden="true" />
+            <h2 className="text-[17px] font-semibold text-foreground-heading">Why we ask</h2>
+            <p className="text-sm text-foreground-muted">
+              Sellers match purchases to your account using your mobile number. Guest purchases
+              recorded with this number become available after you verify it through KOMOLA sign-in.
+            </p>
+          </aside>
+        ) : null}
+      </div>
     </main>
   );
 }
