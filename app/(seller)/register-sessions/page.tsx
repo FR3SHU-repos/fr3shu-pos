@@ -156,18 +156,25 @@ export default function RegisterSessionsPage() {
   if (loading) return <SkeletonRows rows={4} />;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground-heading">Register</h1>
-        <p className="max-w-xl text-sm text-foreground-muted">
-          Cash in the drawer and online (UPI) money, counted separately.
-        </p>
+    <div className="mx-auto max-w-6xl space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            Register
+          </h1>
+          <p className="max-w-xl text-sm text-foreground-muted">
+            Cash in the drawer and online (UPI) money, counted separately.
+          </p>
+        </div>
+        <a href="/pos" className={ghostBtnCls}>
+          Go to POS
+        </a>
       </header>
 
       {loadError ? <p role="alert">{loadError}</p> : null}
       {closed ? (
         <section className={cardCls + " space-y-3"}>
-          <h2 className="font-semibold">Shift closed</h2>
+          <h2 className="text-lg font-semibold text-foreground-heading">Shift closed</h2>
           <p>
             Expected {formatPaise(closed.shift.expectedCashPaise)} · Counted{" "}
             {formatPaise(closed.shift.countedCashPaise)} · Variance{" "}
@@ -177,7 +184,7 @@ export default function RegisterSessionsPage() {
             Cash sales {formatPaise(closed.shift.totals.cashSalesPaise)} · UPI{" "}
             {formatPaise(closed.shift.totals.upiSalesPaise)}
           </p>
-          <h3 className="font-semibold">Sales by seller</h3>
+          <h3 className="font-semibold text-foreground-heading">Sales by seller</h3>
           {closed.sellers === null ? (
             <p>Seller totals are unavailable.</p>
           ) : closed.sellers.length === 0 ? (
@@ -212,239 +219,240 @@ export default function RegisterSessionsPage() {
         </section>
       ) : null}
 
-      {current ? (
-        <section className={cardCls}>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground-heading">Open session</h2>
-            <StatusBadge status="open" />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-3xl bg-surface-muted p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-                Cash in drawer
-              </p>
-              <p className="mt-2 text-3xl font-bold text-foreground-heading">
-                {formatPaise(combinedExpectedCashPaise)}
-              </p>
-              <dl className="mt-3 space-y-1 text-xs text-foreground-muted">
-                <div className="flex justify-between">
-                  <dt>Opening cash</dt>
-                  <dd>{formatPaise(current.openingCashPaise)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt>Cash sales (server)</dt>
-                  <dd>{formatPaise(t?.cashSalesPaise ?? 0)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt>Offline cash pending ({pendingOfflineCount})</dt>
-                  <dd>{formatPaise(pendingOfflineCashPaise)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt>Server expected</dt>
-                  <dd>{formatPaise(serverExpectedCashPaise)}</dd>
-                </div>
-              </dl>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        {current ? (
+          <section className={cardCls}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-foreground-heading">Open session</h2>
+              <StatusBadge status="open" />
             </div>
-            <div className="rounded-3xl bg-surface-muted p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-                Online (UPI)
-              </p>
-              <p className="mt-2 text-3xl font-bold text-foreground-heading">
-                {formatPaise(t?.upiSalesPaise ?? 0)}
-              </p>
-              <dl className="mt-3 space-y-1 text-xs text-foreground-muted">
-                <div className="flex justify-between">
-                  <dt>Sales this session</dt>
-                  <dd>{t?.saleCount ?? 0}</dd>
-                </div>
-              </dl>
-              <p className="mt-3 text-xs text-foreground-muted">Not counted in the drawer.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-border bg-surface-muted p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+                  Cash in drawer
+                </p>
+                <p className="mt-2 text-3xl font-bold text-foreground-heading">
+                  {formatPaise(combinedExpectedCashPaise)}
+                </p>
+                <dl className="mt-3 space-y-1 text-xs text-foreground-muted">
+                  <div className="flex justify-between">
+                    <dt>Opening cash</dt>
+                    <dd>{formatPaise(current.openingCashPaise)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Cash sales (server)</dt>
+                    <dd>{formatPaise(t?.cashSalesPaise ?? 0)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Offline cash pending ({pendingOfflineCount})</dt>
+                    <dd>{formatPaise(pendingOfflineCashPaise)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Server expected</dt>
+                    <dd>{formatPaise(serverExpectedCashPaise)}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div className="rounded-xl border border-border bg-surface-muted p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+                  Online (UPI)
+                </p>
+                <p className="mt-2 text-3xl font-bold text-foreground-heading">
+                  {formatPaise(t?.upiSalesPaise ?? 0)}
+                </p>
+                <dl className="mt-3 space-y-1 text-xs text-foreground-muted">
+                  <div className="flex justify-between">
+                    <dt>Sales this session</dt>
+                    <dd>{t?.saleCount ?? 0}</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 text-xs text-foreground-muted">Not counted in the drawer.</p>
+              </div>
             </div>
-          </div>
 
-          {pendingOfflineCount > 0 ? (
-            <div className="mt-4 rounded-2xl bg-status-warning-surface p-4 text-sm text-status-warning">
-              <p className="font-semibold">
-                {pendingOfflineCount} offline cash sale{pendingOfflineCount === 1 ? "" : "s"} still
-                pending sync.
-              </p>
-              <p className="mt-1">
-                Physical drawer should include {formatPaise(pendingOfflineCashPaise)} extra cash.
-                The backend close calculation will only know this amount after sync.
-              </p>
-            </div>
-          ) : null}
-
-          {canClose ? (
-            <form onSubmit={closeRegister} className="mt-5 space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-foreground-body">
-                  Counted cash (₹)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  required
-                  value={countedCash}
-                  onChange={(e) => setCountedCash(e.target.value)}
-                  className={inputCls}
-                />
-                {combinedVariancePaise !== null ? (
-                  <p className="mt-2 flex items-center gap-2 text-xs text-foreground-muted">
-                    <span
-                      className={`rounded-full px-2.5 py-1 font-semibold ${
-                        combinedVariancePaise === 0
-                          ? "bg-status-success-surface text-status-success"
-                          : combinedVariancePaise > 0
-                            ? "bg-status-info-surface text-status-info"
-                            : "bg-status-danger-surface text-status-danger"
-                      }`}
-                    >
-                      {combinedVariancePaise === 0
-                        ? "Balanced"
-                        : combinedVariancePaise > 0
-                          ? "Over"
-                          : "Short"}
-                    </span>
-                    Variance vs expected cash with offline: {formatPaise(combinedVariancePaise)}
-                  </p>
-                ) : null}
-                <NoteCounter
-                  onTotal={(rupees) => setCountedCash(rupees > 0 ? String(rupees) : "")}
-                />
+            {pendingOfflineCount > 0 ? (
+              <div className="mt-4 rounded-2xl bg-status-warning-surface p-4 text-sm text-status-warning">
+                <p className="font-semibold">
+                  {pendingOfflineCount} offline cash sale{pendingOfflineCount === 1 ? "" : "s"}{" "}
+                  still pending sync.
+                </p>
+                <p className="mt-1">
+                  Physical drawer should include {formatPaise(pendingOfflineCashPaise)} extra cash.
+                  The backend close calculation will only know this amount after sync.
+                </p>
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-foreground-body">
-                  Variance note (required if variance is large)
-                </label>
-                <input
-                  type="text"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  className={inputCls}
-                />
-              </div>
-              <button type="submit" disabled={busy} className={primaryBtnCls}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Close register
-              </button>
-            </form>
-          ) : (
-            <p className="mt-4 text-sm text-foreground-muted">
-              A group owner must close the register.
-            </p>
-          )}
-        </section>
-      ) : (
-        <section className={cardCls}>
-          <h2 className="mb-3 text-sm font-semibold text-foreground-heading">Open a register</h2>
-          {!canOpen ? (
-            <p className="text-sm text-foreground-muted">
-              A group owner or manager must open the register.
-            </p>
-          ) : registers.length === 0 ? (
-            <p className="text-sm text-foreground-muted">
-              No registers configured for your location. Ask an Owner to add one (seeded by
-              default).
-            </p>
-          ) : (
-            <form onSubmit={openRegister} className="space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-foreground-body">
-                  Register
-                </label>
-                <select
-                  value={registerId}
-                  onChange={(e) => setRegisterId(e.target.value)}
-                  className={inputCls}
-                >
-                  {registers.map((r) => (
-                    <option key={r._id} value={r._id}>
-                      {r.name} ({r.code})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-foreground-body">
-                  Opening cash (₹)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  required
-                  value={openingCash}
-                  onChange={(e) => setOpeningCash(e.target.value)}
-                  className={inputCls}
-                />
-              </div>
-              <button type="submit" disabled={busy} className={primaryBtnCls}>
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Open register
-              </button>
-            </form>
-          )}
-        </section>
-      )}
-
-      <section className={cardCls}>
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-          Recent closed sessions
-        </h2>
-        {recent.length === 0 ? (
-          <p className="text-sm text-foreground-muted">No closed sessions yet.</p>
-        ) : (
-          <>
-            <ul className="space-y-2 text-sm">
-              {visibleRecent.map((s) => {
-                const v = s.cashVariancePaise ?? 0;
-                return (
-                  <li key={s._id} className="rounded-2xl bg-surface-muted p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-foreground-heading">
-                        {s.closedAt
-                          ? new Date(s.closedAt).toLocaleString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })
-                          : "—"}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${v === 0 ? "bg-status-success-surface text-status-success" : v > 0 ? "bg-status-info-surface text-status-info" : "bg-status-danger-surface text-status-danger"}`}
-                      >
-                        {v === 0
-                          ? "Balanced"
-                          : `${v > 0 ? "Over" : "Short"} ${formatPaise(Math.abs(v))}`}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-foreground-muted">
-                      Expected {formatPaise(s.expectedCashPaise ?? 0)} · Counted{" "}
-                      {formatPaise(s.countedCashPaise ?? 0)}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-            {recentPages > 1 ? (
-              <Pagination
-                page={recentPage}
-                pages={recentPages}
-                onPageChange={setRecentPage}
-                label="Recent sessions pages"
-                className="mt-3"
-              />
             ) : null}
-          </>
-        )}
-      </section>
 
-      <a href="/pos" className={ghostBtnCls}>
-        Go to POS
-      </a>
+            {canClose ? (
+              <form onSubmit={closeRegister} className="mt-5 space-y-4">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground-body">
+                    Counted cash (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={countedCash}
+                    onChange={(e) => setCountedCash(e.target.value)}
+                    className={inputCls}
+                  />
+                  {combinedVariancePaise !== null ? (
+                    <p className="mt-2 flex items-center gap-2 text-xs text-foreground-muted">
+                      <span
+                        className={`rounded-full px-2.5 py-1 font-semibold ${
+                          combinedVariancePaise === 0
+                            ? "bg-status-success-surface text-status-success"
+                            : combinedVariancePaise > 0
+                              ? "bg-status-info-surface text-status-info"
+                              : "bg-status-danger-surface text-status-danger"
+                        }`}
+                      >
+                        {combinedVariancePaise === 0
+                          ? "Balanced"
+                          : combinedVariancePaise > 0
+                            ? "Over"
+                            : "Short"}
+                      </span>
+                      Variance vs expected cash with offline: {formatPaise(combinedVariancePaise)}
+                    </p>
+                  ) : null}
+                  <NoteCounter
+                    onTotal={(rupees) => setCountedCash(rupees > 0 ? String(rupees) : "")}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground-body">
+                    Variance note (required if variance is large)
+                  </label>
+                  <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <button type="submit" disabled={busy} className={primaryBtnCls}>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                  Close register
+                </button>
+              </form>
+            ) : (
+              <p className="mt-4 text-sm text-foreground-muted">
+                A group owner must close the register.
+              </p>
+            )}
+          </section>
+        ) : (
+          <section className={cardCls}>
+            <h2 className="mb-4 text-lg font-semibold text-foreground-heading">Open a register</h2>
+            {!canOpen ? (
+              <p className="text-sm text-foreground-muted">
+                A group owner or manager must open the register.
+              </p>
+            ) : registers.length === 0 ? (
+              <p className="text-sm text-foreground-muted">
+                No registers configured for your location. Ask an Owner to add one (seeded by
+                default).
+              </p>
+            ) : (
+              <form onSubmit={openRegister} className="space-y-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground-body">
+                    Register
+                  </label>
+                  <select
+                    value={registerId}
+                    onChange={(e) => setRegisterId(e.target.value)}
+                    className={inputCls}
+                  >
+                    {registers.map((r) => (
+                      <option key={r._id} value={r._id}>
+                        {r.name} ({r.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-foreground-body">
+                    Opening cash (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={openingCash}
+                    onChange={(e) => setOpeningCash(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <button type="submit" disabled={busy} className={primaryBtnCls}>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                  Open register
+                </button>
+              </form>
+            )}
+          </section>
+        )}
+
+        <section className={cardCls}>
+          <h2 className="mb-4 text-lg font-semibold text-foreground-heading">
+            Recent closed sessions
+          </h2>
+          {recent.length === 0 ? (
+            <p className="text-sm text-foreground-muted">No closed sessions yet.</p>
+          ) : (
+            <>
+              <ul className="space-y-2 text-sm">
+                {visibleRecent.map((s) => {
+                  const v = s.cashVariancePaise ?? 0;
+                  return (
+                    <li
+                      key={s._id}
+                      className="rounded-xl border border-border bg-surface-muted p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-foreground-heading">
+                          {s.closedAt
+                            ? new Date(s.closedAt).toLocaleString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : "—"}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${v === 0 ? "bg-status-success-surface text-status-success" : v > 0 ? "bg-status-info-surface text-status-info" : "bg-status-danger-surface text-status-danger"}`}
+                        >
+                          {v === 0
+                            ? "Balanced"
+                            : `${v > 0 ? "Over" : "Short"} ${formatPaise(Math.abs(v))}`}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-foreground-muted">
+                        Expected {formatPaise(s.expectedCashPaise ?? 0)} · Counted{" "}
+                        {formatPaise(s.countedCashPaise ?? 0)}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+              {recentPages > 1 ? (
+                <Pagination
+                  page={recentPage}
+                  pages={recentPages}
+                  onPageChange={setRecentPage}
+                  label="Recent sessions pages"
+                  className="mt-3"
+                />
+              ) : null}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
@@ -471,7 +479,7 @@ function NoteCounter({ onTotal }: { onTotal: (rupees: number) => void }) {
         {open ? "Hide note counter" : "Count by notes"}
       </button>
       {open ? (
-        <ul className="mt-3 space-y-2 rounded-3xl bg-surface-muted p-3">
+        <ul className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3">
           {NOTE_DENOMINATIONS.map((d) => (
             <li key={d} className="flex items-center justify-between">
               <span className="text-sm font-semibold text-foreground-heading">₹{d}</span>

@@ -2,11 +2,11 @@ import React from "react";
 import { cx } from "@/shared/lib/utils";
 
 export const inputCls =
-  "w-full min-h-12 rounded-2xl border border-transparent bg-surface-muted px-4 py-3 text-sm " +
+  "w-full min-h-12 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm " +
   "text-foreground-body placeholder:text-foreground-muted " +
   "focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/25 transition";
 
-export const cardCls = "rounded-3xl bg-surface-card p-5";
+export const cardCls = "rounded-2xl border border-border bg-surface-card p-5";
 
 export const primaryBtnCls =
   "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 " +
@@ -34,6 +34,8 @@ const STATUS_COLORS: Record<string, string> = {
   Rejected: "bg-status-danger-surface text-status-danger",
   NotOrganic: "bg-status-danger-surface text-status-danger",
   voided: "bg-status-danger-surface text-status-danger",
+  partially_refunded: "bg-status-warning-surface text-status-warning",
+  refunded: "bg-status-warning-surface text-status-warning",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -50,7 +52,7 @@ export function StatusBadge({ status }: { status: string }) {
         STATUS_COLORS[status] ?? "bg-surface text-foreground-muted",
       )}
     >
-      {STATUS_LABELS[status] ?? status}
+      {STATUS_LABELS[status] ?? status.replaceAll("_", " ")}
     </span>
   );
 }

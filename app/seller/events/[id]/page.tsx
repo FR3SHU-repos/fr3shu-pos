@@ -1,12 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Megaphone, Send, Users } from "lucide-react";
+import { ArrowLeft, Eye, ImageIcon, Send, Store, Users } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { eventsApi } from "@/shared/lib/api";
+import { uploadProductImage } from "@/shared/lib/supabase/product-images";
 import type { EventAnnouncement, OrgEvent, OrgSeller, TeamMember } from "@/shared/lib/api/events";
-import { cardCls, ghostBtnCls, inputCls, primaryBtnCls, Skeleton } from "@/shared/components/ui";
+import {
+  cardCls,
+  ghostBtnCls,
+  inputCls,
+  primaryBtnCls,
+  Skeleton,
+  StatusBadge,
+} from "@/shared/components/ui";
 
 export default function SellerEventWorkspacePage() {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +29,7 @@ export default function SellerEventWorkspacePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const photoRef = useRef<HTMLInputElement>(null);
   async function load() {
     const [eventResult, sellerResult, teamResult, announcementResult] = await Promise.all([
       eventsApi.get(id),
@@ -45,59 +54,116 @@ export default function SellerEventWorkspacePage() {
     if (result.success) await load();
     setBusy(false);
   }
+  async function uploadCover(file: File | undefined) {
+    if (!file) return;
+    await action(async () => {
+      try {
+        const coverImageUrl = await uploadProductImage(file, "events");
+        return await eventsApi.update(id, { coverImageUrl });
+      } catch (error) {
+        return {
+          success: false,
+          message: error instanceof Error ? error.message : "Could not upload the photo.",
+        };
+      }
+    }, "Cover photo updated");
+  }
   if (loading)
     return (
-      <main className="mx-auto max-w-5xl p-4 sm:p-8">
+      <div className="mx-auto max-w-6xl">
         <Skeleton className="h-72 w-full" />
-      </main>
+      </div>
     );
   if (!event)
     return (
-      <main className="mx-auto max-w-5xl p-4 sm:p-8">
+      <div className="mx-auto max-w-6xl">
         <p role="alert">Event not found.</p>
-      </main>
+      </div>
     );
   return (
-    <main className="mx-auto max-w-5xl space-y-5 p-4 pb-32 sm:p-8">
-      <Link href="/seller/events" className={ghostBtnCls}>
-        <ArrowLeft className="h-4 w-4" />
-        Events
-      </Link>
-      <header className={`${cardCls} flex flex-wrap items-start justify-between gap-4`}>
+    <div className="mx-auto max-w-6xl space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Organizer workspace
-          </p>
-          <h1 className="mt-1 text-3xl font-bold">{event.name}</h1>
-          <p className="mt-2 text-sm text-foreground-muted">
-            {event.venueName} · {event.status}
+          <Link
+            href="/seller/events"
+            className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground-muted hover:text-foreground-heading"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Events
+          </Link>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            {event.name}
+          </h1>
+          <p className="mt-1 text-sm text-foreground-muted">
+            {[event.locationName, event.venueName].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <button
-          className={primaryBtnCls}
-          disabled={busy || event.status !== "draft"}
-          onClick={() => void action(() => eventsApi.submit(id), "Event submitted for review")}
-        >
+        <div className="flex items-center gap-3">
+          <StatusBadge status={event.status} />
+          <Link href={`/events/${id}`} className={ghostBtnCls}>
+            <Eye className="h-4 w-4" />
+            View as visitor
+          </Link>
           {event.status === "draft" ? (
-            <>
+            <button
+              className={primaryBtnCls}
+              disabled={busy || event.status !== "draft"}
+              onClick={() => void action(() => eventsApi.submit(id), "Event submitted for review")}
+            >
               <Send className="h-4 w-4" />
               Submit for review
-            </>
-          ) : (
-            event.status
-          )}
-        </button>
+            </button>
+          ) : null}
+        </div>
       </header>
       {message ? (
-        <p role="status" className="rounded-xl bg-surface-muted p-3 text-sm">
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-surface-muted p-3 text-sm text-foreground-body"
+        >
           {message}
         </p>
       ) : null}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <section className={`${cardCls} flex flex-wrap items-center gap-6`}>
+        <div className="grid h-28 w-56 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-border bg-surface-muted text-sm text-foreground-muted">
+          {event.coverImageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={event.coverImageUrl} alt="" className="h-full w-full object-cover" />
+          ) : (
+            "Cover photo"
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold text-foreground-heading">Event photos</h2>
+          <p className="mb-3 mt-0.5 text-sm text-foreground-muted">
+            Add a cover and photos so buyers recognise your event.
+          </p>
+          <input
+            ref={photoRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              void uploadCover(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            className={ghostBtnCls}
+            disabled={busy}
+            onClick={() => photoRef.current?.click()}
+          >
+            <ImageIcon className="h-4 w-4" />
+            {event.coverImageUrl ? "Change photo" : "Upload photos"}
+          </button>
+        </div>
+      </section>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <section className={`${cardCls} space-y-4`}>
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-bold">Seller requests</h2>
+          <div>
+            <h2 className="text-lg font-semibold text-foreground-heading">Seller requests</h2>
+            <p className="text-sm text-foreground-muted">Invite sellers with their seller code</p>
           </div>
           <form
             className="flex gap-2"
@@ -108,12 +174,12 @@ export default function SellerEventWorkspacePage() {
             }}
           >
             <input
-              className={`${inputCls} min-h-10`}
+              className={inputCls}
               value={sellerCode}
               onChange={(e) => setSellerCode(e.target.value)}
               placeholder="Seller code"
             />
-            <button className={ghostBtnCls} disabled={busy}>
+            <button className={`${ghostBtnCls} min-h-12`} disabled={busy}>
               Invite
             </button>
           </form>
@@ -122,14 +188,20 @@ export default function SellerEventWorkspacePage() {
               sellers.map((seller) => (
                 <div
                   key={seller.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-surface p-3 text-sm"
+                  className="flex items-center justify-between gap-3 border-t border-border/70 pt-3 text-sm"
                 >
-                  <span>
-                    <strong className="block">{seller.sellerName}</strong>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary">
+                    <Store className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-foreground-heading">
+                      {seller.sellerName}
+                    </strong>
                     <span className="text-foreground-muted">
-                      {seller.status} · {seller.stallName || "Stall pending"}
+                      {seller.stallName || "Stall pending"}
                     </span>
                   </span>
+                  <StatusBadge status={seller.status} />
                   {seller.status === "requested" ? (
                     <button
                       className="text-xs font-semibold text-primary"
@@ -153,9 +225,9 @@ export default function SellerEventWorkspacePage() {
           </div>
         </section>
         <section className={`${cardCls} space-y-4`}>
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-bold">Event team</h2>
+          <div>
+            <h2 className="text-lg font-semibold text-foreground-heading">Event team</h2>
+            <p className="text-sm text-foreground-muted">Coordinators can help run the event</p>
           </div>
           <form
             className="flex gap-2"
@@ -169,12 +241,12 @@ export default function SellerEventWorkspacePage() {
             }}
           >
             <input
-              className={`${inputCls} min-h-10`}
+              className={inputCls}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Coordinator phone"
             />
-            <button className={ghostBtnCls} disabled={busy}>
+            <button className={`${ghostBtnCls} min-h-12`} disabled={busy}>
               Invite
             </button>
           </form>
@@ -182,14 +254,18 @@ export default function SellerEventWorkspacePage() {
             {team.map((member) => (
               <div
                 key={member.id}
-                className="flex items-center justify-between rounded-xl bg-surface p-3 text-sm"
+                className="flex items-center justify-between gap-3 border-t border-border/70 pt-3 text-sm"
               >
-                <span>
-                  <strong>{member.name || member.phone}</strong>
-                  <span className="ml-2 text-foreground-muted">
-                    {member.role} · {member.status}
-                  </span>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary">
+                  <Users className="h-5 w-5" />
                 </span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block truncate text-foreground-heading">
+                    {member.name || member.phone}
+                  </strong>
+                  <span className="capitalize text-foreground-muted">{member.role}</span>
+                </span>
+                <StatusBadge status={member.status} />
                 {!member.isYou ? (
                   <button
                     className="text-xs font-semibold text-status-danger"
@@ -209,9 +285,9 @@ export default function SellerEventWorkspacePage() {
         </section>
       </div>
       <section className={`${cardCls} space-y-4`}>
-        <div className="flex items-center gap-2">
-          <Megaphone className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-bold">Announcements</h2>
+        <div>
+          <h2 className="text-lg font-semibold text-foreground-heading">Announcements</h2>
+          <p className="text-sm text-foreground-muted">Visitors who plan a visit are notified</p>
         </div>
         <form
           className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]"
@@ -237,13 +313,14 @@ export default function SellerEventWorkspacePage() {
             placeholder="What should visitors know?"
           />
           <button className={primaryBtnCls} disabled={busy}>
+            <Send className="h-4 w-4" />
             Publish
           </button>
         </form>
         <div className="grid gap-2 sm:grid-cols-2">
           {announcements.map((item) => (
-            <article key={item.id} className="rounded-xl bg-surface p-4">
-              <h3 className="font-semibold">{item.title}</h3>
+            <article key={item.id} className="rounded-xl border border-border bg-surface-muted p-4">
+              <h3 className="font-semibold text-foreground-heading">{item.title}</h3>
               <p className="mt-1 text-sm text-foreground-muted">{item.body}</p>
               <button
                 className="mt-2 text-xs font-semibold text-status-danger"
@@ -260,6 +337,6 @@ export default function SellerEventWorkspacePage() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

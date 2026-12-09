@@ -11,7 +11,8 @@ import type {
   GroupSummary,
 } from "@/shared/lib/api/groups";
 import { BuyerQrScanner } from "@/shared/components/pos/BuyerQrScanner";
-import { cardCls, ghostBtnCls, inputCls, primaryBtnCls } from "@/shared/components/ui";
+import { Users } from "lucide-react";
+import { cardCls, ghostBtnCls, inputCls, primaryBtnCls, StatusBadge } from "@/shared/components/ui";
 import { selectedWorkspace, switchWorkspace } from "@/shared/lib/seller-workspace";
 import { usePosUser } from "@/shared/context/PosUserContext";
 import { formatPaise } from "@/shared/lib/money";
@@ -90,13 +91,21 @@ export default function GroupsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <h1 className="text-3xl font-bold">Groups</h1>
-      <section className={cardCls}>
-        <h2 className="mb-3 text-lg font-semibold">Selling workspace</h2>
-        <div className="flex flex-wrap gap-2">
+    <div className="mx-auto max-w-6xl space-y-7">
+      <header>
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+          Groups
+        </h1>
+        <p className="mt-1 text-sm text-foreground-muted">Work together with other sellers</p>
+      </header>
+      <section className={cardCls + " space-y-4"}>
+        <CardTitle
+          title="Selling workspace"
+          subtitle="Choose whose products and sales you are working with"
+        />
+        <div className="flex flex-wrap gap-2.5">
           <button
-            className={selectedWorkspace() ? ghostBtnCls : primaryBtnCls}
+            className={chipCls(!selectedWorkspace())}
             disabled={workspaceLoading || !selectedWorkspace()}
             onClick={() => switchWorkspace(null)}
           >
@@ -105,7 +114,7 @@ export default function GroupsPage() {
           {groups.map((group) => (
             <button
               key={group.groupId}
-              className={selectedWorkspace() === group.groupId ? primaryBtnCls : ghostBtnCls}
+              className={chipCls(selectedWorkspace() === group.groupId)}
               disabled={selectedWorkspace() === group.groupId}
               onClick={() => switchWorkspace(group.groupId)}
             >
@@ -113,18 +122,19 @@ export default function GroupsPage() {
             </button>
           ))}
         </div>
-        <p className="mt-3 text-sm text-foreground-muted">
+        <p className="text-sm text-foreground-muted">
           Current workspace: {organization?.displayName ?? "Choose a workspace"}
         </p>
       </section>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <form className={cardCls + " space-y-3"} onSubmit={create}>
-          <h2 className="text-lg font-semibold">Create a group</h2>
-          <label className="block">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <form className={cardCls + " space-y-4 p-6"} onSubmit={create}>
+          <CardTitle title="Create a group" subtitle="Own a group and let other sellers help" />
+          <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
             Group name
             <input
               className={inputCls}
               required
+              placeholder="e.g. Vizag Farmers"
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
@@ -133,13 +143,14 @@ export default function GroupsPage() {
             Create group
           </button>
         </form>
-        <form className={cardCls + " space-y-3"} onSubmit={join}>
-          <h2 className="text-lg font-semibold">Join a group</h2>
-          <label className="block">
+        <form className={cardCls + " space-y-4 p-6"} onSubmit={join}>
+          <CardTitle title="Join a group" subtitle="Ask the owner for their invite code" />
+          <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
             Invite code
             <input
               className={inputCls}
               required
+              placeholder="e.g. GRP-4KD92"
               value={code}
               onChange={(event) => {
                 setCode(event.target.value);
@@ -149,53 +160,83 @@ export default function GroupsPage() {
           </label>
           {preview ? (
             <>
-              <p>Request access to {preview}</p>
+              <p className="text-sm text-foreground-body">Request access to {preview}</p>
               <RoleSelect standardOnly value={role} onChange={setRole} />
             </>
           ) : null}
-          <button className={primaryBtnCls} disabled={busy}>
+          <button className={preview ? primaryBtnCls : ghostBtnCls} disabled={busy}>
             {preview ? "Send join request" : "Find group"}
           </button>
         </form>
-        <section className={cardCls + " space-y-3"}>
-          <h2 className="text-lg font-semibold">My seller QR</h2>
-          {sellerCode ? (
-            <>
-              <QRCodeSVG value={sellerCode} size={120} />
-              <button className={ghostBtnCls} onClick={() => void copyText(sellerCode)}>
-                Copy {sellerCode}
+        <section className={cardCls + " space-y-4 p-6"}>
+          <CardTitle
+            title="My seller QR"
+            subtitle="Share your seller code so groups and events can find you"
+          />
+          <div className="flex flex-wrap items-center gap-5">
+            {sellerCode ? (
+              <div className="rounded-2xl bg-white p-3">
+                <QRCodeSVG value={sellerCode} size={136} />
+              </div>
+            ) : null}
+            <div className="flex flex-col items-start gap-3">
+              {sellerCode ? (
+                <>
+                  <span className="font-mono text-[15px] font-semibold text-foreground-heading">
+                    {sellerCode}
+                  </span>
+                  <button className={ghostBtnCls} onClick={() => void copyText(sellerCode)}>
+                    Copy code
+                  </button>
+                </>
+              ) : null}
+              <button
+                className={ghostBtnCls}
+                onClick={async () => {
+                  const result = await groupsApi.rotateSellerCode();
+                  if (result.success && result.data) setSellerCode(result.data.code);
+                  else toast.error(result.message);
+                }}
+              >
+                Rotate seller code
               </button>
-            </>
-          ) : null}
-          <button
-            className={ghostBtnCls}
-            onClick={async () => {
-              const result = await groupsApi.rotateSellerCode();
-              if (result.success && result.data) setSellerCode(result.data.code);
-              else toast.error(result.message);
-            }}
-          >
-            Rotate seller code
-          </button>
+            </div>
+          </div>
         </section>
-        <section className={cardCls}>
-          <h2 className="mb-3 text-lg font-semibold">My join requests</h2>
+        <section className={cardCls + " p-6"}>
+          <h2 className="mb-2 text-lg font-semibold text-foreground-heading">My join requests</h2>
           {requests.length ? (
-            <ul className="space-y-2">
+            <ul>
               {requests.map((request) => (
-                <li key={request.id}>
-                  {request.groupName ?? "Group"} · {request.status}
-                  {request.rejectionReason ? " · " + request.rejectionReason : ""}
+                <li
+                  key={request.id}
+                  className="flex items-center gap-3 border-t border-border/70 py-3"
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-muted text-primary">
+                    <Users className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground-heading">
+                      {request.groupName ?? "Group"}
+                    </span>
+                    <span className="text-xs text-foreground-muted">
+                      {request.rejectionReason ? request.rejectionReason : "Group"}
+                    </span>
+                  </span>
+                  <StatusBadge status={request.status} />
                 </li>
               ))}
             </ul>
           ) : (
-            <p>No join requests.</p>
+            <p className="text-sm text-foreground-muted">No join requests.</p>
           )}
         </section>
       </div>
-      <section className={cardCls + " space-y-3"}>
-        <h2 className="text-lg font-semibold">Manage membership</h2>
+      <section className={cardCls + " space-y-4 p-6"}>
+        <CardTitle
+          title="Manage membership"
+          subtitle="Invite sellers, approve requests and manage members"
+        />
         <select
           className={inputCls}
           aria-label="Group to manage"
@@ -211,13 +252,21 @@ export default function GroupsPage() {
         </select>
         {managed ? <GroupManagement key={managed.groupId} group={managed} reload={load} /> : null}
       </section>
-      <section className={cardCls + " space-y-3"}>
-        <h2 className="text-lg font-semibold">Previous groups</h2>
+      <section className={cardCls + " space-y-4 p-6"}>
+        <CardTitle title="Previous groups" subtitle="Groups you left or that were closed" />
         {history.length ? (
           <ul className="space-y-2">
             {history.map((group) => (
-              <li key={group.groupId}>
-                {group.name} · {group.status} / {group.membershipStatus}{" "}
+              <li
+                key={group.groupId}
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 py-3 text-sm text-foreground-body"
+              >
+                <span className="font-semibold text-foreground-heading">
+                  {group.name}{" "}
+                  <span className="font-normal text-foreground-muted">
+                    · {group.status} / {group.membershipStatus}
+                  </span>
+                </span>
                 {group.status === "closed" &&
                 (group.membershipStatus === "active" || group.roles.includes("owner")) ? (
                   <button className={ghostBtnCls} onClick={() => setArchive(group)}>
@@ -228,10 +277,27 @@ export default function GroupsPage() {
             ))}
           </ul>
         ) : (
-          <p>No previous groups.</p>
+          <p className="text-sm text-foreground-muted">No previous groups.</p>
         )}
         {archive ? <ClosedHistory key={archive.groupId} group={archive} /> : null}
       </section>
+    </div>
+  );
+}
+
+function chipCls(active: boolean) {
+  return `inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold transition disabled:cursor-default ${
+    active
+      ? "border-primary bg-primary/10 text-primary"
+      : "border-border bg-surface-muted text-foreground-body hover:text-foreground-heading"
+  }`;
+}
+
+function CardTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <div>
+      <h2 className="text-lg font-semibold text-foreground-heading">{title}</h2>
+      {subtitle ? <p className="mt-0.5 text-sm text-foreground-muted">{subtitle}</p> : null}
     </div>
   );
 }
@@ -247,7 +313,7 @@ function RoleSelect({
 }) {
   const options = standardOnly ? roles.filter((role) => role !== "manager") : roles;
   return (
-    <label className="block">
+    <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
       Role
       <select className={inputCls} value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((role) => (
@@ -361,7 +427,7 @@ function GroupManagement({ group, reload }: { group: GroupSummary; reload: () =>
               </div>
             ))}
           <div className="space-y-2">
-            <label className="block">
+            <label className="grid gap-1.5 text-sm font-medium text-foreground-body">
               Seller code
               <input
                 className={inputCls}
@@ -390,9 +456,9 @@ function GroupManagement({ group, reload }: { group: GroupSummary; reload: () =>
               Invite seller
             </button>
           </div>
-          <h3 className="font-semibold">Join requests</h3>
+          <h3 className="pt-2 text-base font-semibold text-foreground-heading">Join requests</h3>
           {requests.map((request) => (
-            <div key={request.id} className="space-y-2 border-t border-border-subtle py-2">
+            <div key={request.id} className="space-y-2 border-t border-border/70 py-3 text-sm">
               <p>
                 {request.requesterName} · {request.requestedRole} · {request.status}
               </p>
@@ -439,11 +505,17 @@ function GroupManagement({ group, reload }: { group: GroupSummary; reload: () =>
           ))}
         </>
       ) : null}
-      <h3 className="font-semibold">Members</h3>
+      <h3 className="pt-2 text-base font-semibold text-foreground-heading">Members</h3>
       {members.map((member) => (
-        <div key={member.id} className="flex flex-wrap items-center gap-2">
-          <span>
-            {member.displayName} · {member.roles.join(", ")} · {member.status}
+        <div
+          key={member.id}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 py-3 text-sm"
+        >
+          <span className="text-foreground-heading">
+            <strong>{member.displayName}</strong>{" "}
+            <span className="text-foreground-muted">
+              · {member.roles.join(", ")} · {member.status}
+            </span>
           </span>
           {owner && member.status === "active" && !member.roles.includes("owner") ? (
             <button

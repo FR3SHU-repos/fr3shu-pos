@@ -147,57 +147,90 @@ export default function SalesHistoryPage() {
     return out;
   }, [visibleItems]);
 
+  const periodLabel = PERIODS.find((p) => p.key === period)?.label ?? "";
+  const averagePaise =
+    combined.completedCount > 0 ? Math.round(combined.totalPaise / combined.completedCount) : 0;
+
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground-heading">Sales</h1>
-
-      <div role="tablist" aria-label="Period" className="flex gap-2 overflow-x-auto scrollbar-hide">
-        {PERIODS.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            role="tab"
-            aria-selected={period === p.key}
-            onClick={() => setPeriod(p.key)}
-            className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-semibold transition ${
-              period === p.key
-                ? "bg-primary text-primary-foreground"
-                : "bg-surface-muted text-foreground-body hover:text-foreground-heading"
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      {combined.hasData ? (
-        <div className="rounded-3xl bg-surface-card p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-            {PERIODS.find((p) => p.key === period)?.label} · completed sales
+    <div className="mx-auto max-w-6xl space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            Sales
+          </h1>
+          <p className="mt-1 text-sm text-foreground-muted">
+            Every receipt, including offline sales saved on this device.
           </p>
-          <p className="mt-1 text-3xl font-bold text-foreground-heading">
+        </div>
+        <div
+          role="tablist"
+          aria-label="Period"
+          className="inline-flex rounded-xl border border-border bg-surface-card p-1"
+        >
+          {PERIODS.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              role="tab"
+              aria-selected={period === p.key}
+              onClick={() => setPeriod(p.key)}
+              className={`min-h-9 rounded-lg px-4 text-sm font-semibold transition ${
+                period === p.key
+                  ? "bg-surface-muted text-foreground-heading"
+                  : "text-foreground-muted hover:text-foreground-heading"
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-surface-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+            {periodLabel} · completed sales
+          </p>
+          <p className="mt-3 text-3xl font-bold text-foreground-heading">
             {formatPaise(combined.totalPaise)}
           </p>
-          <p className="text-sm text-foreground-muted">
-            {combined.completedCount} sale{combined.completedCount === 1 ? "" : "s"}
-          </p>
           {pendingOffline.count > 0 ? (
-            <p className="mt-3 inline-flex rounded-full bg-status-warning-surface px-3 py-1 text-xs font-semibold text-status-warning">
+            <p className="mt-2 text-xs font-semibold text-status-warning">
               Includes {formatPaise(pendingOffline.totalPaise)} from {pendingOffline.count} offline
               sale{pendingOffline.count === 1 ? "" : "s"} waiting to sync
             </p>
-          ) : null}
+          ) : (
+            <p className="mt-2 text-xs text-foreground-muted">Cash, UPI and card</p>
+          )}
         </div>
-      ) : null}
+        <div className="rounded-2xl border border-border bg-surface-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+            Number of sales
+          </p>
+          <p className="mt-3 text-3xl font-bold text-foreground-heading">
+            {combined.completedCount}
+          </p>
+          <p className="mt-2 text-xs text-foreground-muted">Completed in this period</p>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface-card p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+            Average sale
+          </p>
+          <p className="mt-3 text-3xl font-bold text-foreground-heading">
+            {formatPaise(averagePaise)}
+          </p>
+          <p className="mt-2 text-xs text-foreground-muted">Total divided by sales</p>
+        </div>
+      </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" />
           <input
             value={receiptNo}
             onChange={(e) => setReceiptNo(e.target.value)}
-            placeholder="Receipt number"
-            className={`${inputCls} rounded-full pl-10`}
+            placeholder="Search receipt number"
+            className={`${inputCls} pl-10`}
           />
         </div>
         <input
@@ -206,7 +239,7 @@ export default function SalesHistoryPage() {
           placeholder="Customer phone (10 digits)"
           inputMode="numeric"
           maxLength={10}
-          className={`${inputCls} rounded-full`}
+          className={inputCls}
         />
       </div>
 
@@ -224,63 +257,69 @@ export default function SalesHistoryPage() {
           description="Completed and locally saved offline sales will appear here."
         />
       ) : (
-        <div className="space-y-5">
-          {groups.map((group) => (
-            <section key={group.label}>
-              <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
-                {group.label}
-              </h2>
-              <ul className="overflow-hidden rounded-3xl bg-surface-card p-1.5">
-                {group.rows.map(({ sale: s, local, state, serverSaleId, serverReceiptNo }) => {
-                  const href =
-                    local && !serverSaleId ? null : `/pos/history/${serverSaleId ?? s._id}`;
-                  const itemCount = s.items.length;
-                  const body = (
-                    <>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-foreground-heading">
-                          {s.receiptNo}
-                          {s.operatorName ? (
-                            <span className="block text-xs text-foreground-muted">
-                              {s.operatorName}
-                            </span>
-                          ) : null}
-                        </p>
-                        <p className="truncate text-xs text-foreground-muted">
-                          {new Date(s.soldAt).toLocaleTimeString("en-IN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                          {itemCount > 0 ? ` · ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}
-                          {local
-                            ? ` · ${serverReceiptNo ? `Server receipt ${serverReceiptNo}` : (offlineSales.find((sale) => sale.operationId === s.idempotencyKey)?.syncMessage ?? "offline sale")}`
-                            : ""}
-                        </p>
-                      </div>
-                      <StatusBadge status={local ? state : s.status} />
-                      <span className="w-24 text-right text-sm font-bold text-foreground-heading">
-                        {formatPaise(s.totalPaise)}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={`${local ? "local" : "server"}:${s._id}`}>
-                      {href ? (
-                        <Link
-                          href={href}
-                          className="flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2 hover:bg-surface-muted"
-                        >
-                          {body}
-                        </Link>
-                      ) : (
-                        <div className="flex min-h-16 items-center gap-3 px-3 py-2">{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+        <div className="space-y-4">
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface-card">
+            <div className="hidden grid-cols-[minmax(0,1fr)_9rem_8rem] gap-4 border-b border-border px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-muted sm:grid">
+              <span>Receipt</span>
+              <span>Status</span>
+              <span className="text-right">Total</span>
+            </div>
+            {groups.map((group) => (
+              <section key={group.label}>
+                <h2 className="border-b border-border bg-surface-muted/50 px-6 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+                  {group.label}
+                </h2>
+                <ul>
+                  {group.rows.map(({ sale: s, local, state, serverSaleId, serverReceiptNo }) => {
+                    const href =
+                      local && !serverSaleId ? null : `/pos/history/${serverSaleId ?? s._id}`;
+                    const itemCount = s.items.length;
+                    const rowCls =
+                      "grid min-h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-border/70 px-6 py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_9rem_8rem]";
+                    const body = (
+                      <>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground-heading">
+                            {s.receiptNo}
+                          </p>
+                          <p className="truncate text-xs text-foreground-muted">
+                            {new Date(s.soldAt).toLocaleTimeString("en-IN", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                            {s.operatorName ? ` · ${s.operatorName}` : ""}
+                            {itemCount > 0
+                              ? ` · ${itemCount} item${itemCount === 1 ? "" : "s"}`
+                              : ""}
+                            {local
+                              ? ` · ${serverReceiptNo ? `Server receipt ${serverReceiptNo}` : (offlineSales.find((sale) => sale.operationId === s.idempotencyKey)?.syncMessage ?? "offline sale")}`
+                              : ""}
+                          </p>
+                        </div>
+                        <span className="hidden sm:block">
+                          <StatusBadge status={local ? state : s.status} />
+                        </span>
+                        <span className="text-right text-sm font-bold text-foreground-heading">
+                          {formatPaise(s.totalPaise)}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={`${local ? "local" : "server"}:${s._id}`}>
+                        {href ? (
+                          <Link href={href} className={`${rowCls} hover:bg-surface-muted`}>
+                            {body}
+                          </Link>
+                        ) : (
+                          <div className={rowCls}>{body}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
           <Pagination
             page={page}
             pages={totalPages}

@@ -49,6 +49,12 @@ const NAV = [
   { href: "/support", label: "Support", icon: HelpCircle },
 ];
 
+const NAV_GROUPS: { label: string; hrefs: string[] }[] = [
+  { label: "Sell", hrefs: ["/dashboard", "/pos", "/pos/history", "/register-sessions"] },
+  { label: "Manage", hrefs: ["/products", "/stock", "/rewards", "/seller/events", "/groups"] },
+  { label: "Device", hrefs: ["/offline-operations", "/appearance", "/settings"] },
+];
+
 function matchActive(pathname: string, href: string) {
   // Longest matching nav entry wins so /pos/history highlights Sales, not Sell.
   const hit = NAV.filter((n) => pathname === n.href || pathname.startsWith(`${n.href}/`)).sort(
@@ -121,25 +127,38 @@ export default function SellerShell({ children }: { children: React.ReactNode })
   }, [capabilities, loading, organization, pathname, router, user]);
 
   const nav = (
-    <nav className="flex flex-col gap-1">
-      {NAV.map(({ href, label, icon: Icon }) => {
-        const active = matchActive(pathname, href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            className={cx(
-              "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition min-h-12",
-              active
-                ? "bg-surface-muted text-foreground-heading"
-                : "text-foreground-muted hover:bg-surface-muted/60 hover:text-foreground-heading",
-            )}
-          >
-            <Icon className={cx("h-5 w-5 shrink-0", active && "text-primary")} />
-            {label}
-          </Link>
-        );
-      })}
+    <nav className="flex flex-col gap-5">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.label}>
+          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-muted">
+            {group.label}
+          </p>
+          <div className="flex flex-col gap-0.5">
+            {group.hrefs.map((href) => {
+              const item = NAV.find((n) => n.href === href);
+              if (!item) return null;
+              const Icon = item.icon;
+              const active = matchActive(pathname, href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition",
+                    active
+                      ? "bg-surface-muted text-foreground-heading"
+                      : "text-foreground-muted hover:bg-surface-muted/60 hover:text-foreground-heading",
+                  )}
+                >
+                  <Icon className={cx("h-[18px] w-[18px] shrink-0", active && "text-primary")} />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 
@@ -155,23 +174,48 @@ export default function SellerShell({ children }: { children: React.ReactNode })
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-surface-card p-4 lg:flex">
-        <div className="p-2">
+      <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col overflow-y-auto border-r border-border bg-surface-card px-4 py-5 lg:flex">
+        <div className="px-2">
           <Brand />
-          <p className="mt-2 text-xs text-foreground-muted">Seller workspace</p>
+          <p className="mt-1.5 text-xs text-foreground-muted">Seller workspace</p>
         </div>
-        <div className="mt-5 flex-1">{nav}</div>
-        {user ? (
-          <UserFooter name={user.name} role={user.role} onLogout={handleLogout} />
-        ) : (
-          <Skeleton className="h-10 w-full" />
-        )}
+        {organization ? (
+          <Link
+            href="/groups"
+            className="mt-5 block rounded-2xl border border-border bg-surface-muted px-3 py-2.5 transition hover:border-primary/50"
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground-muted">
+              Selling in
+            </p>
+            <div className="mt-0.5 flex items-center justify-between gap-2">
+              <span className="truncate text-sm font-semibold text-foreground-heading">
+                {organization.displayName}
+              </span>
+              <span className="shrink-0 text-xs font-semibold text-primary">Switch</span>
+            </div>
+          </Link>
+        ) : null}
+        <div className="mt-6 flex-1">{nav}</div>
+        <div className="mt-6 space-y-3">
+          <Link
+            href="/support"
+            className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-foreground-muted transition hover:bg-surface-muted/60 hover:text-foreground-heading"
+          >
+            <HelpCircle className="h-[18px] w-[18px] shrink-0" />
+            Support
+          </Link>
+          {user ? (
+            <UserFooter name={user.name} role={user.role} onLogout={handleLogout} />
+          ) : (
+            <Skeleton className="h-14 w-full" />
+          )}
+        </div>
       </aside>
 
       {/* Application shell */}
       <div className="flex min-w-0 flex-1 flex-col">
         {organization ? (
-          <Link href="/groups" className="bg-surface-muted px-4 py-2 text-sm text-foreground-body">
+          <Link href="/groups" className="bg-surface-muted px-4 py-2 text-sm text-foreground-body lg:hidden">
             Selling in <strong>{organization.displayName}</strong> · Switch workspace
           </Link>
         ) : null}
@@ -325,16 +369,22 @@ function UserFooter({
   onLogout: () => void;
 }) {
   return (
-    <div className="rounded-2xl bg-surface-muted p-3">
-      <p className="truncate text-sm font-medium text-foreground-heading">{name}</p>
-      <p className="text-xs text-foreground-muted">{role}</p>
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface-muted p-2.5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold uppercase text-primary-foreground">
+        {name.trim().charAt(0) || "?"}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-foreground-heading">{name}</p>
+        <p className="text-xs text-foreground-muted">{role}</p>
+      </div>
       <button
         type="button"
         onClick={onLogout}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-surface-card px-3 py-2 text-xs font-semibold text-foreground-body hover:bg-tertiary"
+        aria-label="Sign out"
+        title="Sign out"
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-foreground-muted transition hover:bg-surface-card hover:text-foreground-heading"
       >
         <LogOut className="h-4 w-4" />
-        Sign out
       </button>
     </div>
   );
