@@ -20,18 +20,22 @@ export default function BuyerProfilePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    void Promise.all([identityApi.profile(), identityApi.discoveryCode(), identityApi.avatar(), rewardsApi.summary()]).then(
-      ([person, discovery, avatarResult, rewards]) => {
-        if (!person.success || !person.data) {
-          setError(person.message || "Could not load your buyer profile");
-          return;
-        }
-        setProfile(person.data);
-        if (discovery.success) setCode(discovery.data);
-        if (avatarResult.success && avatarResult.data) setAvatar(normaliseAvatar(avatarResult.data.avatar));
-        if (rewards.success && rewards.data) setCoins(rewards.data.lifetimeEarnedCoins);
-      },
-    );
+    void Promise.all([
+      identityApi.profile(),
+      identityApi.discoveryCode(),
+      identityApi.avatar(),
+      rewardsApi.summary(),
+    ]).then(([person, discovery, avatarResult, rewards]) => {
+      if (!person.success || !person.data) {
+        setError(person.message || "Could not load your buyer profile");
+        return;
+      }
+      setProfile(person.data);
+      if (discovery.success) setCode(discovery.data);
+      if (avatarResult.success && avatarResult.data)
+        setAvatar(normaliseAvatar(avatarResult.data.avatar));
+      if (rewards.success && rewards.data) setCoins(rewards.data.lifetimeEarnedCoins);
+    });
   }, []);
 
   if (!profile && !error) {
@@ -152,7 +156,10 @@ export default function BuyerProfilePage() {
             aria-labelledby="profile-code-title"
           >
             <div className="w-full text-left">
-              <h2 id="profile-code-title" className="text-[17px] font-semibold text-foreground-heading">
+              <h2
+                id="profile-code-title"
+                className="text-[17px] font-semibold text-foreground-heading"
+              >
                 Your buyer code
               </h2>
               <p className="mt-0.5 text-[13px] text-foreground-muted">
@@ -162,7 +169,13 @@ export default function BuyerProfilePage() {
             {code ? (
               <>
                 <div className="rounded-2xl bg-white p-3">
-                  <QRCodeSVG value={code.code} size={176} level="M" marginSize={0} title="Buyer code QR" />
+                  <QRCodeSVG
+                    value={code.code}
+                    size={176}
+                    level="M"
+                    marginSize={0}
+                    title="Buyer code QR"
+                  />
                 </div>
                 <p className="font-mono text-[15px] font-semibold tracking-[0.04em] text-foreground-heading">
                   {code.code}

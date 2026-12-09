@@ -445,15 +445,83 @@ export default function StockPage() {
             </div>
             <div>
               <h2 className="text-base font-bold text-foreground-heading">Adjust stock</h2>
-              <p className="mt-1 text-xs text-foreground-muted">Record a count correction or loss.</p>
+              <p className="mt-1 text-xs text-foreground-muted">
+                Record a count correction or loss.
+              </p>
             </div>
           </div>
           <form onSubmit={adjustStock} className="grid gap-4">
-            <div><Label>Product</Label><select value={adjustSkuId} onChange={(e) => setAdjustSkuId(e.target.value)} className={inputCls}>{products.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}</select></div>
-            <div className="grid grid-cols-2 gap-2"><div><Label>Action</Label><select value={adjustDirection} onChange={(e) => setAdjustDirection(e.target.value as "add" | "reduce")} className={inputCls}><option value="add">Increase</option><option value="reduce">Reduce</option></select></div><div><Label>Quantity</Label><input className={inputCls} type="number" min="0.001" step="0.001" value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} required /></div></div>
-            <div><Label>Reason</Label><select value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} className={inputCls}><option value="count_correction">Count correction</option><option value="damage">Damaged or spoiled</option><option value="loss">Loss or wastage</option><option value="other">Other</option></select></div>
-            <div><Label>Note (optional)</Label><textarea className={inputCls} rows={2} maxLength={500} value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="What changed?" /></div>
-            <button type="submit" disabled={!online || busy || products.length === 0} className={`${primaryBtnCls} w-full`}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{online ? "Save adjustment" : "Reconnect to adjust"}</button>
+            <div>
+              <Label>Product</Label>
+              <select
+                value={adjustSkuId}
+                onChange={(e) => setAdjustSkuId(e.target.value)}
+                className={inputCls}
+              >
+                {products.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label>Action</Label>
+                <select
+                  value={adjustDirection}
+                  onChange={(e) => setAdjustDirection(e.target.value as "add" | "reduce")}
+                  className={inputCls}
+                >
+                  <option value="add">Increase</option>
+                  <option value="reduce">Reduce</option>
+                </select>
+              </div>
+              <div>
+                <Label>Quantity</Label>
+                <input
+                  className={inputCls}
+                  type="number"
+                  min="0.001"
+                  step="0.001"
+                  value={adjustQty}
+                  onChange={(e) => setAdjustQty(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div>
+              <Label>Reason</Label>
+              <select
+                value={adjustReason}
+                onChange={(e) => setAdjustReason(e.target.value)}
+                className={inputCls}
+              >
+                <option value="count_correction">Count correction</option>
+                <option value="damage">Damaged or spoiled</option>
+                <option value="loss">Loss or wastage</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <Label>Note (optional)</Label>
+              <textarea
+                className={inputCls}
+                rows={2}
+                maxLength={500}
+                value={adjustNote}
+                onChange={(e) => setAdjustNote(e.target.value)}
+                placeholder="What changed?"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!online || busy || products.length === 0}
+              className={`${primaryBtnCls} w-full`}
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {online ? "Save adjustment" : "Reconnect to adjust"}
+            </button>
           </form>
         </section>
 

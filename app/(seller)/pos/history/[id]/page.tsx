@@ -78,9 +78,13 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
       return;
     }
     setSavingPhone(true);
-    const response = await salesApi.updateCustomer(id, { customerName: customerNameInput.trim(), customerPhone: phoneInput });
+    const response = await salesApi.updateCustomer(id, {
+      customerName: customerNameInput.trim(),
+      customerPhone: phoneInput,
+    });
     setSavingPhone(false);
-    if (!response.success || !response.data) return toast.error(response.message || "Could not update the receipt customer.");
+    if (!response.success || !response.data)
+      return toast.error(response.message || "Could not update the receipt customer.");
     setDetail((current) => (current ? { ...current, sale: response.data! } : current));
     setEditingCustomer(false);
     toast.success("Receipt customer updated");
@@ -186,19 +190,64 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold text-foreground-heading">Receipt customer</h2>
-            <p className="text-foreground-muted">{sale.customerName || "Guest"} · {sale.customerPhone || "No phone recorded"}</p>
+            <p className="text-foreground-muted">
+              {sale.customerName || "Guest"} · {sale.customerPhone || "No phone recorded"}
+            </p>
           </div>
           {!editingPhone && !editingCustomer ? (
             <div className="flex flex-wrap gap-2">
-            <button type="button" className={ghostBtnCls} onClick={startCustomerEdit}><Pencil className="h-4 w-4" />Edit customer</button>
-            <button type="button" className={ghostBtnCls} onClick={startPhoneEdit}>
-              <Pencil className="h-4 w-4" />
-              Edit phone
-            </button>
+              <button type="button" className={ghostBtnCls} onClick={startCustomerEdit}>
+                <Pencil className="h-4 w-4" />
+                Edit customer
+              </button>
+              <button type="button" className={ghostBtnCls} onClick={startPhoneEdit}>
+                <Pencil className="h-4 w-4" />
+                Edit phone
+              </button>
             </div>
           ) : null}
         </div>
-        {editingCustomer ? <div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="text-xs font-medium">Customer name<input className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm" value={customerNameInput} onChange={(e) => setCustomerNameInput(e.target.value)} maxLength={80} /></label><label className="text-xs font-medium">Indian mobile number<input className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm" inputMode="numeric" maxLength={10} value={phoneInput} onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10))} /></label><div className="flex gap-2 sm:col-span-2"><button type="button" className={primaryBtnCls} disabled={savingPhone} onClick={() => void saveCustomer()}>{savingPhone ? "Saving…" : "Save customer"}</button><button type="button" className={ghostBtnCls} disabled={savingPhone} onClick={() => setEditingCustomer(false)}>Cancel</button></div></div> : null}
+        {editingCustomer ? (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-medium">
+              Customer name
+              <input
+                className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                value={customerNameInput}
+                onChange={(e) => setCustomerNameInput(e.target.value)}
+                maxLength={80}
+              />
+            </label>
+            <label className="text-xs font-medium">
+              Indian mobile number
+              <input
+                className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                inputMode="numeric"
+                maxLength={10}
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10))}
+              />
+            </label>
+            <div className="flex gap-2 sm:col-span-2">
+              <button
+                type="button"
+                className={primaryBtnCls}
+                disabled={savingPhone}
+                onClick={() => void saveCustomer()}
+              >
+                {savingPhone ? "Saving…" : "Save customer"}
+              </button>
+              <button
+                type="button"
+                className={ghostBtnCls}
+                disabled={savingPhone}
+                onClick={() => setEditingCustomer(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
         {editingPhone ? (
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <label className="min-w-52 flex-1 text-xs font-medium text-foreground-body">
@@ -309,7 +358,22 @@ export default function SaleDetailPage({ params }: { params: Promise<{ id: strin
                 ))}
               </div>
             ) : null}
-            <label className="block text-xs font-medium text-foreground-body">Reason<select className="mt-1 w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground-heading" value={actionReason} onChange={(event) => setActionReason(event.target.value)}><option value="">Choose a reason</option>{reasonOptions.map((option) => <option key={option.code} value={option.label}>{option.label}</option>)}<option value="other">Other</option></select></label>
+            <label className="block text-xs font-medium text-foreground-body">
+              Reason
+              <select
+                className="mt-1 w-full rounded-lg border border-border bg-surface-card px-3 py-2 text-sm text-foreground-heading"
+                value={actionReason}
+                onChange={(event) => setActionReason(event.target.value)}
+              >
+                <option value="">Choose a reason</option>
+                {reasonOptions.map((option) => (
+                  <option key={option.code} value={option.label}>
+                    {option.label}
+                  </option>
+                ))}
+                <option value="other">Other</option>
+              </select>
+            </label>
             <button
               type="button"
               className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"

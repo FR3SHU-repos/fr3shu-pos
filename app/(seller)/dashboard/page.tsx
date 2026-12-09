@@ -54,7 +54,8 @@ export default function DashboardPage() {
       if (ov.success && ov.data) setSession(ov.data.currentSession);
       if (sl.success && sl.data) setSales(sl.data.items);
       if (dl.success && dl.data) setDaily(dl.data);
-      if (sellerRewardResult.success && sellerRewardResult.data) setSellerRewards(sellerRewardResult.data);
+      if (sellerRewardResult.success && sellerRewardResult.data)
+        setSellerRewards(sellerRewardResult.data);
       setOfflineSales(local);
       setLoading(false);
     };
@@ -183,7 +184,10 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          <Link href="/rewards" className="block rounded-3xl bg-surface-card p-5 transition hover:bg-surface-muted">
+          <Link
+            href="/rewards"
+            className="block rounded-3xl bg-surface-card p-5 transition hover:bg-surface-muted"
+          >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
@@ -205,7 +209,8 @@ export default function DashboardPage() {
             </div>
             <p className="mt-4 text-xs text-foreground-muted">
               Eligible sales: {formatPaise(sellerRewards?.eligibleSalesMinor ?? 0)} · ₹
-              {((sellerRewards?.eligibleRemainderMinor ?? 0) / 100).toFixed(2)} carried toward the next reward
+              {((sellerRewards?.eligibleRemainderMinor ?? 0) / 100).toFixed(2)} carried toward the
+              next reward
             </p>
           </Link>
 

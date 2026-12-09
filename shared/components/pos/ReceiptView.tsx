@@ -147,7 +147,14 @@ export function ReceiptView({
           <div className="rcpt-rule" />
           <div className="rcpt-claim" style={{ textAlign: "center", padding: "6px 0" }}>
             <div style={{ display: "inline-block", background: "#fff" }}>
-              <QRCodeSVG value={sale.claimCode} size={132} level="M" marginSize={4} bgColor="#ffffff" fgColor="#111214" />
+              <QRCodeSVG
+                value={sale.claimCode}
+                size={132}
+                level="M"
+                marginSize={4}
+                bgColor="#ffffff"
+                fgColor="#111214"
+              />
             </div>
             <div className="rcpt-thanks">Earn KOMOLA rewards</div>
             <div className="rcpt-footer-sub">
@@ -162,7 +169,9 @@ export function ReceiptView({
       <div className="rcpt-footer">
         <div className="rcpt-thanks">Thank you!</div>
         <div className="rcpt-footer-sub">Keep this receipt for returns &middot; komola.in</div>
-        {sale.operatorName || cashierName ? <div className="rcpt-footer-sub">Served by {sale.operatorName || cashierName}</div> : null}
+        {sale.operatorName || cashierName ? (
+          <div className="rcpt-footer-sub">Served by {sale.operatorName || cashierName}</div>
+        ) : null}
       </div>
     </div>
   );

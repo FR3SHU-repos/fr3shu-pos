@@ -75,8 +75,12 @@ export default function BuyerCampaignsPage() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl bg-background p-4 pb-32 sm:p-8 sm:pb-32 lg:px-10 lg:py-8 lg:pb-8">
       <header className="mb-7">
-        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">Offers</h1>
-        <p className="mt-1 text-[15px] text-foreground-muted">Campaigns available for your location.</p>
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+          Offers
+        </h1>
+        <p className="mt-1 text-[15px] text-foreground-muted">
+          Campaigns available for your location.
+        </p>
       </header>
       {setupRequired ? (
         <section

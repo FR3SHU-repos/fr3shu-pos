@@ -7,22 +7,11 @@ import type { PersonProfile } from "@/shared/lib/api/identity";
 import type { RewardSummary } from "@/shared/lib/api/rewards";
 import { Skeleton } from "@/shared/components/ui";
 import { formatPaise } from "@/shared/lib/money";
-import {
-  ArrowRight,
-  Bell,
-  Check,
-  ChevronRight,
-  Coins,
-  Loader2,
-  Lock,
-} from "lucide-react";
+import { ArrowRight, Bell, Check, ChevronRight, Coins, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { KomoEmptyState } from "@/shared/components/mascot";
-import {
-  buyerProfileReady,
-  missingBuyerDetails,
-} from "@/shared/lib/buyer/profile";
+import { buyerProfileReady, missingBuyerDetails } from "@/shared/lib/buyer/profile";
 
 const PAGE_SIZE = 5;
 
@@ -217,7 +206,10 @@ export default function BuyerDashboardPage() {
           aria-labelledby="complete-profile-title"
         >
           <p className="text-sm font-semibold text-primary">Buyer account setup</p>
-          <h2 id="complete-profile-title" className="mt-1 text-xl font-bold text-foreground-heading">
+          <h2
+            id="complete-profile-title"
+            className="mt-1 text-xl font-bold text-foreground-heading"
+          >
             Add your details to unlock your buyer account
           </h2>
           <p className="mt-1 text-sm text-foreground-muted">

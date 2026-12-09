@@ -6,12 +6,28 @@ import { identityApi } from "@/shared/lib/api";
 import type { NotificationPreferences } from "@/shared/lib/api/identity";
 import { Skeleton } from "@/shared/components/ui";
 
-const defaults: NotificationPreferences = { marketing: true, productUpdates: true, reminders: true };
+const defaults: NotificationPreferences = {
+  marketing: true,
+  productUpdates: true,
+  reminders: true,
+};
 
 const rows: Array<{ key: keyof NotificationPreferences; title: string; description: string }> = [
-  { key: "marketing", title: "Offers and updates", description: "Occasional KOMOLA offers and useful product news." },
-  { key: "productUpdates", title: "Product updates", description: "New tools, improvements, and important changes." },
-  { key: "reminders", title: "Reminders", description: "Helpful reminders about rewards, receipts, and actions." },
+  {
+    key: "marketing",
+    title: "Offers and updates",
+    description: "Occasional KOMOLA offers and useful product news.",
+  },
+  {
+    key: "productUpdates",
+    title: "Product updates",
+    description: "New tools, improvements, and important changes.",
+  },
+  {
+    key: "reminders",
+    title: "Reminders",
+    description: "Helpful reminders about rewards, receipts, and actions.",
+  },
 ];
 
 export default function NotificationPreferencesPage() {

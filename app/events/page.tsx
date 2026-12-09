@@ -83,7 +83,8 @@ function dateRange(event: BuyerEvent) {
   const first = firstDay(event);
   const last = lastDay(event);
   if (!first || !last) return "Dates to be announced";
-  const fmt = (d: string) => dayStart(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const fmt = (d: string) =>
+    dayStart(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   return first.date === last.date ? fmt(first.date) : `${fmt(first.date)} – ${fmt(last.date)}`;
 }
 
@@ -146,11 +147,15 @@ export default function EventsPage() {
       limit: 30,
       offset: 0,
     });
-    if (result.success) { setItems(result.data?.items ?? []); setError(""); }
-    else setError(result.message);
+    if (result.success) {
+      setItems(result.data?.items ?? []);
+      setError("");
+    } else setError(result.message);
     setLoading(false);
   }
-  useEffect(() => { void load("", "all"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    void load("", "all");
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function pick(next: Filter) {
     setFilter(next);
@@ -158,8 +163,14 @@ export default function EventsPage() {
   }
 
   const sorted = useMemo(() => {
-    const list = items.filter((e) => (filter === "live" ? isLive(e) : filter === "weekend" ? isThisWeekend(e) : true));
-    return [...list].sort((a, b) => Number(isLive(b)) - Number(isLive(a)) || (firstDay(a)?.date ?? "9").localeCompare(firstDay(b)?.date ?? "9"));
+    const list = items.filter((e) =>
+      filter === "live" ? isLive(e) : filter === "weekend" ? isThisWeekend(e) : true,
+    );
+    return [...list].sort(
+      (a, b) =>
+        Number(isLive(b)) - Number(isLive(a)) ||
+        (firstDay(a)?.date ?? "9").localeCompare(firstDay(b)?.date ?? "9"),
+    );
   }, [items, filter]);
 
   const city = items.find((e) => e.locationName)?.locationName;
@@ -169,14 +180,24 @@ export default function EventsPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-7 p-4 pb-32 sm:p-8 lg:px-10 lg:py-8 lg:pb-8">
       <header className="sm:pr-14">
-        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">Local events</h1>
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+          Local events
+        </h1>
         <p className="mt-1 text-[15px] text-foreground-muted">
-          {city ? `Markets, fairs and community events in ${city}` : "Markets, fairs and community events near you"}
+          {city
+            ? `Markets, fairs and community events in ${city}`
+            : "Markets, fairs and community events near you"}
         </p>
       </header>
 
       <div className="space-y-4">
-        <form className="flex gap-3" onSubmit={(e) => { e.preventDefault(); void load(); }}>
+        <form
+          className="flex gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void load();
+          }}
+        >
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-foreground-muted" />
             <input
@@ -187,7 +208,9 @@ export default function EventsPage() {
               aria-label="Search events"
             />
           </div>
-          <button className="inline-flex h-11 items-center rounded-xl bg-primary px-[18px] text-[15px] font-semibold text-primary-foreground">Search</button>
+          <button className="inline-flex h-11 items-center rounded-xl bg-primary px-[18px] text-[15px] font-semibold text-primary-foreground">
+            Search
+          </button>
         </form>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter events">
           {FILTERS.map((f) => (
@@ -209,9 +232,14 @@ export default function EventsPage() {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-status-danger-surface p-4 text-sm text-status-danger">
+        <p
+          role="alert"
+          className="rounded-xl bg-status-danger-surface p-4 text-sm text-status-danger"
+        >
           {error}{" "}
-          <button className="font-semibold underline" onClick={() => void load()}>Retry</button>
+          <button className="font-semibold underline" onClick={() => void load()}>
+            Retry
+          </button>
         </p>
       ) : null}
 
@@ -232,28 +260,51 @@ export default function EventsPage() {
             >
               <div className="relative min-h-56">
                 <Cover event={featured} className="absolute inset-0" />
-                <span className={`${tagCls} absolute left-4 top-4 border-transparent bg-primary text-primary-foreground`}>Next up</span>
+                <span
+                  className={`${tagCls} absolute left-4 top-4 border-transparent bg-primary text-primary-foreground`}
+                >
+                  Next up
+                </span>
               </div>
               <div className="space-y-3 p-6">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`${tagCls} border-border bg-surface-muted text-foreground-body`}>{categoryLabel(featured)}</span>
-                  <span className={`${tagCls} border-primary/30 bg-primary/10 text-primary`}>{timing(featured)}</span>
+                  <span className={`${tagCls} border-border bg-surface-muted text-foreground-body`}>
+                    {categoryLabel(featured)}
+                  </span>
+                  <span className={`${tagCls} border-primary/30 bg-primary/10 text-primary`}>
+                    {timing(featured)}
+                  </span>
                 </div>
                 <h2 className="text-2xl font-bold text-foreground-heading">{featured.name}</h2>
                 <p className="line-clamp-3 text-[15px] text-foreground-muted">
                   {featured.description || "Explore stalls, products and sellers at this event."}
                 </p>
                 <div className="space-y-1.5 text-sm text-foreground-body">
-                  <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-primary" />{dateRange(featured)}</p>
-                  {hours(featured) ? <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-primary" />{hours(featured)}</p> : null}
-                  <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{featured.venueName}</p>
+                  <p className="flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 text-primary" />
+                    {dateRange(featured)}
+                  </p>
+                  {hours(featured) ? (
+                    <p className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-primary" />
+                      {hours(featured)}
+                    </p>
+                  ) : null}
+                  <p className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-primary" />
+                    {featured.venueName}
+                  </p>
                   <p className="flex items-center gap-2">
                     <Store className="h-4 w-4 text-primary" />
-                    {sellers(featured.sellerCount)}{featured.productCount ? ` · ${featured.productCount} products` : ""} · {fee(featured)}
+                    {sellers(featured.sellerCount)}
+                    {featured.productCount ? ` · ${featured.productCount} products` : ""} ·{" "}
+                    {fee(featured)}
                   </p>
                 </div>
                 <div className="flex gap-2 pt-1">
-                  <span className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">View event</span>
+                  <span className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
+                    View event
+                  </span>
                   <span className="inline-flex h-10 items-center rounded-xl border border-border bg-surface-muted px-4 text-sm font-semibold text-foreground-heading">
                     {featured.hasPlan ? "Plan saved" : "Plan my visit"}
                   </span>
@@ -264,7 +315,11 @@ export default function EventsPage() {
 
           {rest.length > 0 ? (
             <section className="space-y-4">
-              {featured ? <h2 className="text-lg font-semibold text-foreground-heading">Happening now and upcoming</h2> : null}
+              {featured ? (
+                <h2 className="text-lg font-semibold text-foreground-heading">
+                  Happening now and upcoming
+                </h2>
+              ) : null}
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {rest.map((event) => {
                   const b = badge(event);
@@ -279,22 +334,55 @@ export default function EventsPage() {
                         <div className="flex items-start justify-between">
                           {b ? (
                             <span className="rounded-xl bg-surface-card px-2.5 py-1 text-center leading-tight shadow">
-                              <span className="block text-[11px] font-semibold uppercase text-primary">{b.month}</span>
-                              <span className="block text-lg font-bold text-foreground-heading">{b.day}</span>
+                              <span className="block text-[11px] font-semibold uppercase text-primary">
+                                {b.month}
+                              </span>
+                              <span className="block text-lg font-bold text-foreground-heading">
+                                {b.day}
+                              </span>
                             </span>
-                          ) : <span />}
-                          {event.hasPlan ? <span className={`${tagCls} border-transparent bg-primary text-primary-foreground`}>In your plan</span> : null}
+                          ) : (
+                            <span />
+                          )}
+                          {event.hasPlan ? (
+                            <span
+                              className={`${tagCls} border-transparent bg-primary text-primary-foreground`}
+                            >
+                              In your plan
+                            </span>
+                          ) : null}
                         </div>
-                        <span className={`${tagCls} w-fit border-transparent bg-surface-card text-foreground-heading`}>{timing(event)}</span>
+                        <span
+                          className={`${tagCls} w-fit border-transparent bg-surface-card text-foreground-heading`}
+                        >
+                          {timing(event)}
+                        </span>
                       </div>
                       <div className="space-y-1.5 p-4">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">{categoryLabel(event)}</p>
-                        <h3 className="text-[17px] font-semibold text-foreground-heading group-hover:text-primary">{event.name}</h3>
-                        <p className="flex items-center gap-1.5 text-[13px] text-foreground-muted"><CalendarDays className="h-3.5 w-3.5" />{dateRange(event)}</p>
-                        <p className="flex items-center gap-1.5 text-[13px] text-foreground-muted"><MapPin className="h-3.5 w-3.5" />{event.venueName}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                          {categoryLabel(event)}
+                        </p>
+                        <h3 className="text-[17px] font-semibold text-foreground-heading group-hover:text-primary">
+                          {event.name}
+                        </h3>
+                        <p className="flex items-center gap-1.5 text-[13px] text-foreground-muted">
+                          <CalendarDays className="h-3.5 w-3.5" />
+                          {dateRange(event)}
+                        </p>
+                        <p className="flex items-center gap-1.5 text-[13px] text-foreground-muted">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {event.venueName}
+                        </p>
                         <div className="mt-2 flex items-center justify-between border-t border-border pt-3 text-[13px] text-foreground-muted">
-                          <span>{sellers(event.sellerCount)}{event.productCount ? ` · ${event.productCount} products` : ""}</span>
-                          <span className={`${tagCls} ${event.entryFeeMinor ? "border-border bg-surface-muted text-foreground-body" : "border-status-success/30 bg-status-success/10 text-status-success"}`}>{fee(event)}</span>
+                          <span>
+                            {sellers(event.sellerCount)}
+                            {event.productCount ? ` · ${event.productCount} products` : ""}
+                          </span>
+                          <span
+                            className={`${tagCls} ${event.entryFeeMinor ? "border-border bg-surface-muted text-foreground-body" : "border-status-success/30 bg-status-success/10 text-status-success"}`}
+                          >
+                            {fee(event)}
+                          </span>
                         </div>
                       </div>
                     </Link>

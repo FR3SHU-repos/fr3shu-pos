@@ -100,7 +100,11 @@ export async function getGoogleWebIdToken(): Promise<string> {
       if (!pendingToken) return;
       clearTimeout(pendingToken.timeout);
       pendingToken = null;
-      reject(new Error("Google sign-in prompt was not displayed. Check the authorized origin and browser settings."));
+      reject(
+        new Error(
+          "Google sign-in prompt was not displayed. Check the authorized origin and browser settings.",
+        ),
+      );
     });
   });
 }

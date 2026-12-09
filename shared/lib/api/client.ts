@@ -119,7 +119,8 @@ async function requestAt<T>(
   const { method = "GET", body, query, signal, headers, idempotencyKey } = opts;
   const route = path.replace(/^\/+/, "");
   const workspace =
-    opts.workspace !== "personal" && /^(pos\/|seller\/rewards(?:\/|$)|seller-organizations\/me(?:\/|$))/.test(route)
+    opts.workspace !== "personal" &&
+    /^(pos\/|seller\/rewards(?:\/|$)|seller-organizations\/me(?:\/|$))/.test(route)
       ? workspaceForRequest()
       : null;
   const scopedHeaders = { ...(workspace ? { "X-Organization-ID": workspace } : {}), ...headers };

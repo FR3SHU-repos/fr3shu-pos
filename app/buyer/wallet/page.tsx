@@ -45,7 +45,9 @@ export default function BuyerWalletPage() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl bg-background p-4 pb-32 sm:p-8 sm:pb-32 lg:px-10 lg:py-8 lg:pb-8">
       <header className="mb-7">
-        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">Wallet</h1>
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+          Wallet
+        </h1>
         <p className="mt-1 text-[15px] text-foreground-muted">Your points and claimed rewards.</p>
       </header>
       {error ? (
@@ -73,94 +75,99 @@ export default function BuyerWalletPage() {
         />
       </section>
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_336px] lg:items-start">
-      <section className={cardCls} aria-labelledby="claimed-title">
-        <div className="mb-4 flex items-center gap-2">
-          <WalletCards className="h-6 w-6 text-primary" />
-          <h2 id="claimed-title" className="text-xl font-semibold text-foreground-heading">
-            Claimed rewards
-          </h2>
-        </div>
-        {claims.length === 0 ? (
-          <p className="text-sm text-foreground-muted">
-            Rewards you claim will appear here automatically.
-          </p>
-        ) : (
-          <ul className="space-y-4">
-            {claims.map((claim) => (
-              <ClaimRow
-                key={claim.id}
-                claim={claim}
-                confirming={confirmingClaim === claim.id}
-                onConfirm={async () => {
-                  setConfirmingClaim(claim.id);
-                  const result = await campaignsApi.confirmReceipt(claim.id);
-                  setConfirmingClaim(null);
-                  if (!result.success || !result.data) {
-                    setError(result.message || "Could not confirm reward receipt.");
-                    return;
-                  }
-                  setClaims((current) =>
-                    current.map((item) =>
-                      item.id === claim.id
-                        ? {
-                            ...item,
-                            status: "confirmed",
-                            confirmedAt: result.data!.confirmedAt,
-                          }
-                        : item,
-                    ),
-                  );
-                }}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className={cardCls} aria-labelledby="available-title">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 id="available-title" className="text-xl font-semibold text-foreground-heading">
-              Available rewards
+        <section className={cardCls} aria-labelledby="claimed-title">
+          <div className="mb-4 flex items-center gap-2">
+            <WalletCards className="h-6 w-6 text-primary" />
+            <h2 id="claimed-title" className="text-xl font-semibold text-foreground-heading">
+              Claimed rewards
             </h2>
-            <p className="mt-1 text-sm text-foreground-muted">
-              Published campaigns available for your registered location.
-            </p>
           </div>
-          <Link
-            href="/buyer/campaigns"
-            className="inline-flex h-9 shrink-0 items-center rounded-xl border border-border bg-surface-muted px-3.5 text-sm font-semibold text-foreground-heading"
-          >
-            View all offers
-          </Link>
-        </div>
-        {available.length === 0 ? (
-          <p className="text-sm text-foreground-muted">There are no available rewards right now.</p>
-        ) : (
-          <ul className="grid gap-3">
-            {available.slice(0, 6).map((campaign) => (
-              <li key={campaign.id} className="rounded-xl border border-border bg-surface-muted px-4 py-3.5">
-                <Link
-                  href={`/buyer/campaigns/${campaign.slug}`}
-                  className="font-bold text-foreground-heading hover:text-primary"
+          {claims.length === 0 ? (
+            <p className="text-sm text-foreground-muted">
+              Rewards you claim will appear here automatically.
+            </p>
+          ) : (
+            <ul className="space-y-4">
+              {claims.map((claim) => (
+                <ClaimRow
+                  key={claim.id}
+                  claim={claim}
+                  confirming={confirmingClaim === claim.id}
+                  onConfirm={async () => {
+                    setConfirmingClaim(claim.id);
+                    const result = await campaignsApi.confirmReceipt(claim.id);
+                    setConfirmingClaim(null);
+                    if (!result.success || !result.data) {
+                      setError(result.message || "Could not confirm reward receipt.");
+                      return;
+                    }
+                    setClaims((current) =>
+                      current.map((item) =>
+                        item.id === claim.id
+                          ? {
+                              ...item,
+                              status: "confirmed",
+                              confirmedAt: result.data!.confirmedAt,
+                            }
+                          : item,
+                      ),
+                    );
+                  }}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className={cardCls} aria-labelledby="available-title">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 id="available-title" className="text-xl font-semibold text-foreground-heading">
+                Available rewards
+              </h2>
+              <p className="mt-1 text-sm text-foreground-muted">
+                Published campaigns available for your registered location.
+              </p>
+            </div>
+            <Link
+              href="/buyer/campaigns"
+              className="inline-flex h-9 shrink-0 items-center rounded-xl border border-border bg-surface-muted px-3.5 text-sm font-semibold text-foreground-heading"
+            >
+              View all offers
+            </Link>
+          </div>
+          {available.length === 0 ? (
+            <p className="text-sm text-foreground-muted">
+              There are no available rewards right now.
+            </p>
+          ) : (
+            <ul className="grid gap-3">
+              {available.slice(0, 6).map((campaign) => (
+                <li
+                  key={campaign.id}
+                  className="rounded-xl border border-border bg-surface-muted px-4 py-3.5"
                 >
-                  {campaign.title}
-                </Link>
-                <p className="mt-1 text-sm text-foreground-muted">
-                  Offered by {campaign.providerName} · {campaign.points.toLocaleString("en-IN")}{" "}
-                  points
-                </p>
-                {campaign.buyerClaim ? (
-                  <p className="mt-2 text-xs font-semibold text-primary">Already applied</p>
-                ) : (
-                  <p className="mt-2 text-xs text-foreground-muted">
-                    {campaign.claimsRemaining} remaining
+                  <Link
+                    href={`/buyer/campaigns/${campaign.slug}`}
+                    className="font-bold text-foreground-heading hover:text-primary"
+                  >
+                    {campaign.title}
+                  </Link>
+                  <p className="mt-1 text-sm text-foreground-muted">
+                    Offered by {campaign.providerName} · {campaign.points.toLocaleString("en-IN")}{" "}
+                    points
                   </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  {campaign.buyerClaim ? (
+                    <p className="mt-2 text-xs font-semibold text-primary">Already applied</p>
+                  ) : (
+                    <p className="mt-2 text-xs text-foreground-muted">
+                      {campaign.claimsRemaining} remaining
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </main>
   );

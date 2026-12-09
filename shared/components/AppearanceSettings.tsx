@@ -36,15 +36,40 @@ const PRESETS: Array<{ name: string; roles: ThemeRoles }> = [
 ];
 
 const ACCENTS = [
-  "#F15D36", "#E2512B", "#FF7043", "#FB923C", "#F59E0B", "#FBBF24", "#22C55E", "#34D399",
-  "#2DD4BF", "#22D3EE", "#38BDF8", "#60A5FA", "#3B82F6", "#818CF8", "#6366F1", "#A78BFA",
-  "#C084FC", "#D946EF", "#F472B6", "#EC4899", "#FB7185", "#F43F5E", "#B45309", "#64748B",
+  "#F15D36",
+  "#E2512B",
+  "#FF7043",
+  "#FB923C",
+  "#F59E0B",
+  "#FBBF24",
+  "#22C55E",
+  "#34D399",
+  "#2DD4BF",
+  "#22D3EE",
+  "#38BDF8",
+  "#60A5FA",
+  "#3B82F6",
+  "#818CF8",
+  "#6366F1",
+  "#A78BFA",
+  "#C084FC",
+  "#D946EF",
+  "#F472B6",
+  "#EC4899",
+  "#FB7185",
+  "#F43F5E",
+  "#B45309",
+  "#64748B",
 ];
 
 function hexToRgb(value: string) {
   const hex = value.replace("#", "");
   if (!/^[0-9A-F]{6}$/i.test(hex)) return null;
-  return { r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16), b: parseInt(hex.slice(4, 6), 16) };
+  return {
+    r: parseInt(hex.slice(0, 2), 16),
+    g: parseInt(hex.slice(2, 4), 16),
+    b: parseInt(hex.slice(4, 6), 16),
+  };
 }
 
 function luminance(value: string) {
@@ -61,15 +86,22 @@ function mix(a: string, b: string, amount: number) {
   const left = hexToRgb(a);
   const right = hexToRgb(b);
   if (!left || !right) return a;
-  const channel = (key: "r" | "g" | "b") => Math.round(left[key] + (right[key] - left[key]) * amount).toString(16).padStart(2, "0");
+  const channel = (key: "r" | "g" | "b") =>
+    Math.round(left[key] + (right[key] - left[key]) * amount)
+      .toString(16)
+      .padStart(2, "0");
   return `#${channel("r")}${channel("g")}${channel("b")}`;
 }
 
 function validRoles(value: unknown): value is ThemeRoles {
-  return Boolean(value && typeof value === "object" && ["primary", "secondary", "text"].every((key) => {
-    const item = (value as Record<string, unknown>)[key];
-    return typeof item === "string" && Boolean(hexToRgb(item));
-  }));
+  return Boolean(
+    value &&
+    typeof value === "object" &&
+    ["primary", "secondary", "text"].every((key) => {
+      const item = (value as Record<string, unknown>)[key];
+      return typeof item === "string" && Boolean(hexToRgb(item));
+    }),
+  );
 }
 
 function applyTheme(roles: ThemeRoles) {
@@ -107,7 +139,11 @@ function applyTheme(roles: ThemeRoles) {
 }
 
 function same(a: ThemeRoles, b: ThemeRoles) {
-  return a.primary.toUpperCase() === b.primary.toUpperCase() && a.secondary.toUpperCase() === b.secondary.toUpperCase() && a.text.toUpperCase() === b.text.toUpperCase();
+  return (
+    a.primary.toUpperCase() === b.primary.toUpperCase() &&
+    a.secondary.toUpperCase() === b.secondary.toUpperCase() &&
+    a.text.toUpperCase() === b.text.toUpperCase()
+  );
 }
 
 export default function AppearanceSettings({ buyer = false }: { buyer?: boolean }) {
@@ -134,7 +170,10 @@ export default function AppearanceSettings({ buyer = false }: { buyer?: boolean 
   const dark = luminance(draft.primary) < 0.45;
   const previewSurface = mix(draft.primary, draft.text, dark ? 0.08 : 0.04);
   const changed = !same(draft, saved);
-  const selectedPreset = useMemo(() => PRESETS.find((preset) => same(preset.roles, draft))?.name, [draft]);
+  const selectedPreset = useMemo(
+    () => PRESETS.find((preset) => same(preset.roles, draft))?.name,
+    [draft],
+  );
 
   function update(role: keyof ThemeRoles, value: string) {
     setError("");
@@ -159,7 +198,9 @@ export default function AppearanceSettings({ buyer = false }: { buyer?: boolean 
   }
 
   function applyCustomColour() {
-    const value = customValue.trim().startsWith("#") ? customValue.trim() : `#${customValue.trim()}`;
+    const value = customValue.trim().startsWith("#")
+      ? customValue.trim()
+      : `#${customValue.trim()}`;
     if (!hexToRgb(value)) {
       setError("Enter a six-digit hex colour, such as #27AE60.");
       return;
@@ -172,30 +213,66 @@ export default function AppearanceSettings({ buyer = false }: { buyer?: boolean 
     <main className="mx-auto min-h-screen max-w-4xl bg-background p-4 pb-32 sm:p-8">
       <header>
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">KOMOLA</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-foreground-heading">Appearance</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-foreground-heading">
+          Appearance
+        </h1>
         <p className="mt-1 max-w-2xl text-sm text-foreground-muted">
-          Personalize your {buyer ? "rewards experience" : "workspace"} with a complete theme, accent, and text palette. This is saved on this browser and does not change account data.
+          Personalize your {buyer ? "rewards experience" : "workspace"} with a complete theme,
+          accent, and text palette. This is saved on this browser and does not change account data.
         </p>
       </header>
 
       <section className={`${cardCls} mt-6`} aria-label="Theme preview">
-        <div className="rounded-3xl border p-4" style={{ backgroundColor: draft.primary, borderColor: `${draft.text}22` }}>
+        <div
+          className="rounded-3xl border p-4"
+          style={{ backgroundColor: draft.primary, borderColor: `${draft.text}22` }}
+        >
           <div className="rounded-2xl p-5" style={{ backgroundColor: previewSurface }}>
-            <p className="text-sm" style={{ color: `${draft.text}aa` }}>{buyer ? "Your coins" : "Today's sales"}</p>
-            <p className="mt-1 text-3xl font-bold" style={{ color: draft.text }}>{buyer ? "210" : "₹3,315.00"}</p>
+            <p className="text-sm" style={{ color: `${draft.text}aa` }}>
+              {buyer ? "Your coins" : "Today's sales"}
+            </p>
+            <p className="mt-1 text-3xl font-bold" style={{ color: draft.text }}>
+              {buyer ? "210" : "₹3,315.00"}
+            </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="rounded-full px-4 py-2 text-sm font-semibold" style={{ backgroundColor: draft.secondary, color: luminance(draft.secondary) > 0.45 ? "#111214" : "#fff" }}>
+              <span
+                className="rounded-full px-4 py-2 text-sm font-semibold"
+                style={{
+                  backgroundColor: draft.secondary,
+                  color: luminance(draft.secondary) > 0.45 ? "#111214" : "#fff",
+                }}
+              >
                 {buyer ? "My code" : "New sale"}
               </span>
-              <span className="text-sm font-semibold" style={{ color: draft.secondary }}>View all</span>
-              <span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: `${draft.secondary}25`, color: draft.secondary }}>Ready</span>
+              <span className="text-sm font-semibold" style={{ color: draft.secondary }}>
+                View all
+              </span>
+              <span
+                className="rounded-full px-3 py-1 text-xs font-semibold"
+                style={{ backgroundColor: `${draft.secondary}25`, color: draft.secondary }}
+              >
+                Ready
+              </span>
             </div>
           </div>
-          <div className="mt-3 flex justify-around rounded-2xl border px-3 py-3 text-xs font-semibold" style={{ borderColor: `${draft.text}22`, color: `${draft.text}aa` }}>
-            {(buyer ? ["Home", "Receipts", "Rewards", "Profile"] : ["Home", "Sell", "Sales", "More"]).map((item, index) => <span key={item} style={{ color: index === 0 ? draft.secondary : undefined }}>{item}</span>)}
+          <div
+            className="mt-3 flex justify-around rounded-2xl border px-3 py-3 text-xs font-semibold"
+            style={{ borderColor: `${draft.text}22`, color: `${draft.text}aa` }}
+          >
+            {(buyer
+              ? ["Home", "Receipts", "Rewards", "Profile"]
+              : ["Home", "Sell", "Sales", "More"]
+            ).map((item, index) => (
+              <span key={item} style={{ color: index === 0 ? draft.secondary : undefined }}>
+                {item}
+              </span>
+            ))}
           </div>
         </div>
-        <p className="mt-3 text-sm text-foreground-muted">{selectedPreset ? `${selectedPreset} theme` : "Custom theme"} · {dark ? "Dark" : "Light"} background</p>
+        <p className="mt-3 text-sm text-foreground-muted">
+          {selectedPreset ? `${selectedPreset} theme` : "Custom theme"} · {dark ? "Dark" : "Light"}{" "}
+          background
+        </p>
       </section>
 
       <section className={`${cardCls} mt-4`}>
@@ -203,13 +280,41 @@ export default function AppearanceSettings({ buyer = false }: { buyer?: boolean 
         <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
           {PRESETS.map((preset) => {
             const selected = same(preset.roles, draft);
-            return <button key={preset.name} type="button" onClick={() => { setDraft(preset.roles); setError(""); }} aria-label={`${preset.name} theme`} aria-pressed={selected} className="group text-left">
-              <span className="relative block aspect-square rounded-2xl border-2 p-2 transition group-hover:scale-[1.03]" style={{ backgroundColor: preset.roles.primary, borderColor: selected ? preset.roles.secondary : `${preset.roles.text}28` }}>
-                <span className="absolute bottom-2 right-2 h-5 w-5 rounded-full" style={{ backgroundColor: preset.roles.secondary }} />
-                {selected ? <Check className="absolute left-2 top-2 h-4 w-4" style={{ color: preset.roles.text }} /> : null}
-              </span>
-              <span className="mt-1 block truncate text-xs font-semibold text-foreground-heading">{preset.name}</span>
-            </button>;
+            return (
+              <button
+                key={preset.name}
+                type="button"
+                onClick={() => {
+                  setDraft(preset.roles);
+                  setError("");
+                }}
+                aria-label={`${preset.name} theme`}
+                aria-pressed={selected}
+                className="group text-left"
+              >
+                <span
+                  className="relative block aspect-square rounded-2xl border-2 p-2 transition group-hover:scale-[1.03]"
+                  style={{
+                    backgroundColor: preset.roles.primary,
+                    borderColor: selected ? preset.roles.secondary : `${preset.roles.text}28`,
+                  }}
+                >
+                  <span
+                    className="absolute bottom-2 right-2 h-5 w-5 rounded-full"
+                    style={{ backgroundColor: preset.roles.secondary }}
+                  />
+                  {selected ? (
+                    <Check
+                      className="absolute left-2 top-2 h-4 w-4"
+                      style={{ color: preset.roles.text }}
+                    />
+                  ) : null}
+                </span>
+                <span className="mt-1 block truncate text-xs font-semibold text-foreground-heading">
+                  {preset.name}
+                </span>
+              </button>
+            );
           })}
         </div>
       </section>
@@ -217,26 +322,85 @@ export default function AppearanceSettings({ buyer = false }: { buyer?: boolean 
       <section className={`${cardCls} mt-4`}>
         <h2 className="text-lg font-semibold text-foreground-heading">Accent colour</h2>
         <div className="mt-4 grid grid-cols-8 gap-3 sm:grid-cols-12">
-          {ACCENTS.map((value) => <button key={value} type="button" aria-label={`Accent ${value}`} aria-pressed={draft.secondary.toUpperCase() === value} onClick={() => update("secondary", value)} className="grid aspect-square place-items-center rounded-full border-2" style={{ backgroundColor: value, borderColor: draft.secondary.toUpperCase() === value ? draft.text : "transparent" }}>{draft.secondary.toUpperCase() === value ? <Check className="h-4 w-4" style={{ color: luminance(value) > 0.45 ? "#111214" : "#fff" }} /> : null}</button>)}
+          {ACCENTS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={`Accent ${value}`}
+              aria-pressed={draft.secondary.toUpperCase() === value}
+              onClick={() => update("secondary", value)}
+              className="grid aspect-square place-items-center rounded-full border-2"
+              style={{
+                backgroundColor: value,
+                borderColor: draft.secondary.toUpperCase() === value ? draft.text : "transparent",
+              }}
+            >
+              {draft.secondary.toUpperCase() === value ? (
+                <Check
+                  className="h-4 w-4"
+                  style={{ color: luminance(value) > 0.45 ? "#111214" : "#fff" }}
+                />
+              ) : null}
+            </button>
+          ))}
         </div>
       </section>
 
       <section className={`${cardCls} mt-4`}>
         <h2 className="text-lg font-semibold text-foreground-heading">Custom colour</h2>
-        <p className="mt-1 text-sm text-foreground-muted">Fine-tune the background, accent, or text colour with a hex value.</p>
+        <p className="mt-1 text-sm text-foreground-muted">
+          Fine-tune the background, accent, or text colour with a hex value.
+        </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {(Object.keys(draft) as Array<keyof ThemeRoles>).map((role) => <button key={role} type="button" onClick={() => setCustomRole(role)} className={`${ghostBtnCls} ${customRole === role ? "ring-2 ring-primary/40" : ""}`}><span className="h-4 w-4 rounded-full" style={{ backgroundColor: draft[role] }} />{role === "primary" ? "Background" : role === "secondary" ? "Accent" : "Text"}</button>)}
+          {(Object.keys(draft) as Array<keyof ThemeRoles>).map((role) => (
+            <button
+              key={role}
+              type="button"
+              onClick={() => setCustomRole(role)}
+              className={`${ghostBtnCls} ${customRole === role ? "ring-2 ring-primary/40" : ""}`}
+            >
+              <span className="h-4 w-4 rounded-full" style={{ backgroundColor: draft[role] }} />
+              {role === "primary" ? "Background" : role === "secondary" ? "Accent" : "Text"}
+            </button>
+          ))}
         </div>
         <div className="mt-3 flex gap-2">
-          <input className={inputCls} value={customValue} onChange={(event) => setCustomValue(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") applyCustomColour(); }} placeholder={draft[customRole]} maxLength={7} aria-label={`Custom ${customRole} colour`} />
-          <button type="button" className={primaryBtnCls} onClick={applyCustomColour}>Use</button>
+          <input
+            className={inputCls}
+            value={customValue}
+            onChange={(event) => setCustomValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") applyCustomColour();
+            }}
+            placeholder={draft[customRole]}
+            maxLength={7}
+            aria-label={`Custom ${customRole} colour`}
+          />
+          <button type="button" className={primaryBtnCls} onClick={applyCustomColour}>
+            Use
+          </button>
         </div>
-        {error ? <p role="alert" className="mt-2 text-sm text-status-danger">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-2 text-sm text-status-danger">
+            {error}
+          </p>
+        ) : null}
       </section>
 
       <div className="sticky bottom-4 z-10 mt-5 flex gap-3 rounded-3xl border border-border bg-surface-card/95 p-3 shadow-xl backdrop-blur">
-        <button type="button" className={`${ghostBtnCls} flex-1`} onClick={reset}><RotateCcw className="h-4 w-4" />Reset</button>
-        <button type="button" className={`${primaryBtnCls} flex-[2]`} disabled={!changed} onClick={save}><Save className="h-4 w-4" />{changed ? "Save changes" : "Saved"}</button>
+        <button type="button" className={`${ghostBtnCls} flex-1`} onClick={reset}>
+          <RotateCcw className="h-4 w-4" />
+          Reset
+        </button>
+        <button
+          type="button"
+          className={`${primaryBtnCls} flex-[2]`}
+          disabled={!changed}
+          onClick={save}
+        >
+          <Save className="h-4 w-4" />
+          {changed ? "Save changes" : "Saved"}
+        </button>
       </div>
     </main>
   );
