@@ -282,7 +282,10 @@ function DailyBars({ days }: { days: DailySalesTotal[] }) {
   const weekday = (date: string) =>
     new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short" });
   return (
-    <section className="rounded-2xl border border-border bg-surface-card p-6" aria-label="Sales for the last six days">
+    <section
+      className="rounded-2xl border border-border bg-surface-card p-6"
+      aria-label="Sales for the last six days"
+    >
       <div className="flex items-baseline justify-between">
         <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground-muted">
           Last {days.length} days

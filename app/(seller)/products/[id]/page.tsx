@@ -160,7 +160,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">{product.name}</h1>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            {product.name}
+          </h1>
           <p className="text-xs text-foreground-muted">
             SKU {product.sku}
             {product.barcode ? ` · barcode ${product.barcode}` : ""} · {saleUnit}

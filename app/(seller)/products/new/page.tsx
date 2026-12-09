@@ -124,7 +124,9 @@ export default function NewProductPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-24">
-      <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">New agri product</h1>
+      <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+        New agri product
+      </h1>
       {!online ? (
         <p
           role="status"

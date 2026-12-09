@@ -215,7 +215,10 @@ export default function SellerShell({ children }: { children: React.ReactNode })
       {/* Application shell */}
       <div className="flex min-w-0 flex-1 flex-col">
         {organization ? (
-          <Link href="/groups" className="bg-surface-muted px-4 py-2 text-sm text-foreground-body lg:hidden">
+          <Link
+            href="/groups"
+            className="bg-surface-muted px-4 py-2 text-sm text-foreground-body lg:hidden"
+          >
             Selling in <strong>{organization.displayName}</strong> · Switch workspace
           </Link>
         ) : null}
