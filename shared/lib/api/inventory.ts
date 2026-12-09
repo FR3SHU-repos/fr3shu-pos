@@ -112,6 +112,17 @@ export const list = async (params?: {
 export const offlineAdjustments = (): Promise<ApiResult<{ items: OfflineStockAdjustmentDTO[] }>> =>
   goRequest<{ items: OfflineStockAdjustmentDTO[] }>("inventory/offline-adjustments");
 
+export interface StockAdjustmentBody {
+  skuId: string;
+  direction: "add" | "reduce";
+  quantity: string;
+  reason: string;
+  note?: string;
+}
+
+export const adjust = (body: StockAdjustmentBody): Promise<ApiResult<{ skuId: string }>> =>
+  goRequest<{ skuId: string }>("inventory/adjustments", { method: "POST", body });
+
 export const resolveOfflineAdjustment = (
   id: string,
   note: string,

@@ -171,6 +171,26 @@ export const updateCustomerPhone = async (
   });
   return { ...res, data: res.data ? mapSale(res.data) : null };
 };
+
+export const updateCustomer = async (
+  id: string,
+  body: { customerName: string; customerPhone: string },
+): Promise<ApiResult<SaleDTO>> => {
+  const res = await goRequest<GoSale>(`sales/${id}/customer`, {
+    method: "PATCH",
+    body,
+  });
+  return { ...res, data: res.data ? mapSale(res.data) : null };
+};
+
+export interface SaleReason {
+  kind: "return" | "void";
+  code: string;
+  label: string;
+}
+
+export const reasons = (kind: "return" | "void"): Promise<ApiResult<{ items: SaleReason[] }>> =>
+  goRequest("sale-reasons", { query: { kind } });
 /** Maps a legacy cart payment to a provider-neutral canonical tender. */
 function toTender(p: LegacyPayment, stableReference: string) {
   if (p.method === "cash") return { kind: "cash", amountMinor: p.amountPaise };

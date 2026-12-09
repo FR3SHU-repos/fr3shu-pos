@@ -14,11 +14,13 @@ import {
   WalletCards,
 } from "lucide-react";
 import { usePosUser } from "@/shared/context/PosUserContext";
+import { useBuyerSidebarForSharedRoute } from "@/shared/components/buyer/BuyerShell";
 import { ADMIN_HOME, isPlatformAdmin } from "@/shared/lib/auth/routing";
 
 export function SiteHeader() {
   const { user, capabilities, loading, logout } = usePosUser();
   const pathname = usePathname();
+  const sharedBuyerRoute = useBuyerSidebarForSharedRoute();
   const accountHref = isPlatformAdmin(user) ? ADMIN_HOME : user?.orgId ? "/dashboard" : "/buyer";
 
   const sellerWorkspaceRoutes = [
@@ -40,7 +42,7 @@ export function SiteHeader() {
   const isBuyerWorkspace =
     (pathname === "/buyer" || pathname.startsWith("/buyer/")) &&
     !pathname.startsWith("/buyer/setup");
-  if (isSellerWorkspace || isBuyerWorkspace) return null;
+  if (isSellerWorkspace || isBuyerWorkspace || sharedBuyerRoute) return null;
 
   async function handleLogout() {
     await logout();

@@ -4,11 +4,13 @@ import { Pagination } from "@/shared/components/Pagination";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Gift, MapPin, Phone, Search, Timer } from "lucide-react";
+import { ArrowRight, Gift, MapPin, Phone, Search, Timer } from "lucide-react";
 import { campaignsApi, identityApi } from "@/shared/lib/api";
 import type { BuyerCampaign } from "@/shared/lib/api/campaigns";
 import type { PersonProfile } from "@/shared/lib/api/identity";
-import { cardCls, Skeleton } from "@/shared/components/ui";
+import { Skeleton } from "@/shared/components/ui";
+
+const cardCls = "rounded-2xl border border-border bg-surface-card p-5";
 import { buyerCampaignsReady, missingBuyerCampaignDetails } from "@/shared/lib/buyer/profile";
 
 const typeLabel: Record<BuyerCampaign["campaignType"], string> = {
@@ -71,17 +73,10 @@ export default function BuyerCampaignsPage() {
   );
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl bg-background p-4 pb-32 sm:p-8 sm:pb-32 xl:pb-8">
-      <Link
-        href="/buyer"
-        className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-surface-muted px-4 text-sm font-semibold text-foreground-body"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Rewards
-      </Link>
-      <header className="mb-5">
-        <h1 className="text-3xl font-bold tracking-[-0.03em] text-foreground-heading">Offers</h1>
-        <p className="mt-1 text-sm text-foreground-muted">Campaigns available for your location.</p>
+    <main className="mx-auto min-h-screen max-w-6xl bg-background p-4 pb-32 sm:p-8 sm:pb-32 lg:px-10 lg:py-8 lg:pb-8">
+      <header className="mb-7">
+        <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">Offers</h1>
+        <p className="mt-1 text-[15px] text-foreground-muted">Campaigns available for your location.</p>
       </header>
       {setupRequired ? (
         <section
@@ -138,17 +133,17 @@ export default function BuyerCampaignsPage() {
         </section>
       ) : null}
       {!loading && items.length > 0 ? (
-        <div className="space-y-6">
+        <div className="space-y-7">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-muted" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-foreground-muted" />
               <input
                 value={query}
                 onChange={(event) => {
                   setQuery(event.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-lg border border-border bg-surface-card py-2 pl-9 pr-3 text-sm text-foreground-heading"
+                className="h-11 w-full rounded-xl border border-border bg-surface-card pl-10 pr-3 text-[15px] text-foreground-heading outline-none focus:border-primary focus:ring-4 focus:ring-primary/20"
                 placeholder="Search campaigns or stores"
                 aria-label="Search campaigns"
               />
@@ -159,7 +154,7 @@ export default function BuyerCampaignsPage() {
                 setTypeFilter(event.target.value as typeof typeFilter);
                 setPage(1);
               }}
-              className="min-h-12 rounded-full bg-surface-card px-4 text-sm text-foreground-heading"
+              className="h-11 rounded-xl border border-border bg-surface-card px-4 text-[15px] text-foreground-heading"
               aria-label="Filter campaigns by type"
             >
               <option value="all">All types</option>
@@ -178,12 +173,12 @@ export default function BuyerCampaignsPage() {
                   Already applied
                 </h2>
               </div>
-              <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
+              <span className="inline-flex h-6 items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 text-xs font-semibold text-primary">
                 {appliedItems.length} applied
               </span>
             </div>
             {visibleApplied.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 {visibleApplied.map((campaign) => (
                   <CampaignCard key={campaign.id} campaign={campaign} />
                 ))}
@@ -206,12 +201,12 @@ export default function BuyerCampaignsPage() {
                   Available and upcoming
                 </h2>
               </div>
-              <span className="rounded-full bg-secondary/60 px-3 py-1 text-sm font-bold text-foreground-heading">
+              <span className="inline-flex h-6 items-center rounded-full border border-border bg-surface-muted px-2.5 text-xs font-semibold text-foreground-body">
                 {availableItems.length} available
               </span>
             </div>
             {visibleAvailable.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2">
                 {visibleAvailable.map((campaign) => (
                   <CampaignCard key={campaign.id} campaign={campaign} />
                 ))}
@@ -259,7 +254,7 @@ function CampaignCard({ campaign }: { campaign: BuyerCampaign }) {
       href={`/buyer/campaigns/${campaign.slug || campaign.id}`}
       className={`${cardCls} group overflow-hidden p-0 transition active:scale-[0.99] hover:bg-surface-muted`}
     >
-      <div className="relative flex h-36 items-center justify-center overflow-hidden bg-secondary/40">
+      <div className="relative flex h-40 items-center justify-center overflow-hidden bg-secondary/40">
         {campaign.imageUrl ? (
           <Image
             src={campaign.imageUrl}

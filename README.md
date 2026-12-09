@@ -23,6 +23,10 @@ boundary, authentication, offline IndexedDB flow, PWA cache rules, and
 configuration, start with [docs/system-reference.md](docs/system-reference.md)
 and the [documentation index](docs/README.md).
 
+The cross-application API boundary, client map, authentication rules, and
+documentation update rules are in
+[`../cross-platform-assets/common/API-INTEGRATION.md`](../cross-platform-assets/common/API-INTEGRATION.md).
+
 Supabase Auth owns password login, OAuth, password reset and sign-out. Login accepts
 either the account email or an Indian mobile number. Email registrations use an
 email identity; phone-only registrations use a Supabase phone identity and still

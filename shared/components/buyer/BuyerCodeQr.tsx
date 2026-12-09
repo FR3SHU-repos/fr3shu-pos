@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { QrCode, X } from "lucide-react";
 import { ghostBtnCls } from "@/shared/components/ui";
 
-export function BuyerCodeQr({ code }: { code: string }) {
+export function BuyerCodeQr({ code, iconOnly = false }: { code: string; iconOnly?: boolean }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -22,11 +22,16 @@ export function BuyerCodeQr({ code }: { code: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={ghostBtnCls}
+        className={
+          iconOnly
+            ? "grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-card text-foreground-heading hover:bg-surface-muted"
+            : ghostBtnCls
+        }
         aria-label="Show buyer QR code"
+        title="Show my buyer QR code"
       >
         <QrCode className="h-5 w-5" />
-        Show QR
+        {iconOnly ? null : "Show QR"}
       </button>
 
       {open ? (

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { identityApi, receiptsApi } from "@/shared/lib/api";
 import type { ReceiptMatches } from "@/shared/lib/api/receipts";
@@ -150,27 +152,71 @@ export default function BuyerDetailsForm({ edit = false }: { edit?: boolean }) {
     router.replace("/buyer");
   }
 
+  const intro = (
+    <>
+      <p className="mt-1 text-[15px] text-foreground-muted">
+        Sellers use these details to attach receipts and rewards to your account.
+      </p>
+      {matches?.verifiedPhone && matches.linkedCount + matches.pendingCount > 0 ? (
+        <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
+          We found {matches.linkedCount + matches.pendingCount} receipts for your verified mobile
+          number.
+          {matches.pendingCount > 0 ? ` ${matches.pendingCount} need your review.` : ""}
+        </p>
+      ) : null}
+    </>
+  );
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4 pb-32 xl:pb-4">
-      <form onSubmit={submit} className={`${cardCls} w-full max-w-md space-y-5`}>
-        <div>
-          <p className="font-semibold text-primary">Buyer profile</p>
-          <h1 className="mt-1 text-2xl font-semibold">
-            {edit ? "Edit your details" : "Your details"}
+    <main
+      className={
+        edit
+          ? "mx-auto min-h-screen max-w-6xl space-y-7 bg-background p-4 pb-32 sm:p-8 lg:px-10 lg:py-8 lg:pb-8"
+          : "flex min-h-screen items-center justify-center bg-background p-4 pb-32 xl:pb-4"
+      }
+    >
+      {edit ? (
+        <header>
+          <Link
+            href="/buyer/profile"
+            className="mb-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground-muted hover:text-foreground-heading"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            My profile
+          </Link>
+          <h1 className="text-[32px] font-bold leading-10 tracking-[-0.01em] text-foreground-heading">
+            Edit your details
           </h1>
-          <p className="mt-2 text-sm text-foreground-muted">
-            Sellers use these details to attach receipts and rewards to your account. Guest
-            purchases recorded with this mobile number become available after you verify the number
-            through KOMOLA sign-in.
-          </p>
-          {matches?.verifiedPhone && matches.linkedCount + matches.pendingCount > 0 ? (
-            <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
-              We found {matches.linkedCount + matches.pendingCount} receipts for your verified
-              mobile number.
-              {matches.pendingCount > 0 ? ` ${matches.pendingCount} need your review.` : ""}
+          {intro}
+        </header>
+      ) : null}
+      <div
+        className={
+          edit ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_296px] lg:items-start" : "w-full max-w-md"
+        }
+      >
+      <form
+        onSubmit={submit}
+        className={`${cardCls} ${edit ? "space-y-7 !rounded-2xl border border-border p-8" : "w-full space-y-5"}`}
+      >
+        {!edit ? (
+          <div>
+            <p className="font-semibold text-primary">Buyer profile</p>
+            <h1 className="mt-1 text-2xl font-semibold">Your details</h1>
+            <p className="mt-2 text-sm text-foreground-muted">
+              Sellers use these details to attach receipts and rewards to your account. Guest
+              purchases recorded with this mobile number become available after you verify the
+              number through KOMOLA sign-in.
             </p>
-          ) : null}
-        </div>
+            {matches?.verifiedPhone && matches.linkedCount + matches.pendingCount > 0 ? (
+              <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
+                We found {matches.linkedCount + matches.pendingCount} receipts for your verified
+                mobile number.
+                {matches.pendingCount > 0 ? ` ${matches.pendingCount} need your review.` : ""}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <div>
           <label className="block text-sm font-semibold" htmlFor="buyer-name">
             Full name <span className="text-primary">*</span>
@@ -354,10 +400,21 @@ export default function BuyerDetailsForm({ edit = false }: { edit?: boolean }) {
             {error}
           </p>
         )}
-        <button className={`${primaryBtnCls} min-h-12 w-full`} disabled={busy || !canEdit}>
+        <button className={`${primaryBtnCls} min-h-12 ${edit ? "w-full sm:w-auto sm:min-w-[180px]" : "w-full"}`} disabled={busy || !canEdit}>
           {busy ? "Saving…" : edit ? "Save changes" : "Save and continue"}
         </button>
       </form>
+      {edit ? (
+        <aside className="space-y-3 rounded-2xl border border-border bg-surface-card p-6">
+          <Lock className="h-[22px] w-[22px] text-primary" aria-hidden="true" />
+          <h2 className="text-[17px] font-semibold text-foreground-heading">Why we ask</h2>
+          <p className="text-sm text-foreground-muted">
+            Sellers match purchases to your account using your mobile number. Guest purchases
+            recorded with this number become available after you verify it through KOMOLA sign-in.
+          </p>
+        </aside>
+      ) : null}
+      </div>
     </main>
   );
 }

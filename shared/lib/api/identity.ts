@@ -152,3 +152,17 @@ export const submitPrivacyRequest = (
   request("me/privacy/requests", { method: "POST", body: { requestType, details } });
 export const privacyExport = (): Promise<ApiResult<Record<string, unknown>>> =>
   request("me/privacy/export");
+
+export interface NotificationPreferences {
+  marketing: boolean;
+  productUpdates: boolean;
+  reminders: boolean;
+}
+
+export const notificationPreferences = (): Promise<ApiResult<NotificationPreferences>> =>
+  request("me/notification-preferences");
+
+export const updateNotificationPreferences = (
+  body: NotificationPreferences,
+): Promise<ApiResult<NotificationPreferences>> =>
+  request("me/notification-preferences", { method: "PATCH", body });

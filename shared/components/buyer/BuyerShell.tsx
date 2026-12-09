@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,8 +12,14 @@ import {
   ReceiptText,
   UsersRound,
   WalletCards,
+  Bell,
+  CalendarDays,
+  Palette,
+  Ellipsis,
 } from "lucide-react";
 import { usePosUser } from "@/shared/context/PosUserContext";
+import { identityApi } from "@/shared/lib/api";
+import { BuyerCodeQr } from "@/shared/components/buyer/BuyerCodeQr";
 import { cx } from "@/shared/lib/utils";
 
 export const BUYER_NAV = [
@@ -22,16 +28,51 @@ export const BUYER_NAV = [
   { href: "/buyer/campaigns", label: "Offers", icon: Megaphone },
   { href: "/buyer/wallet", label: "Wallet", icon: WalletCards },
   { href: "/buyer/referrals", label: "Referrals", icon: UsersRound },
+  { href: "/notifications", label: "Notifications", icon: Bell },
+  { href: "/events", label: "Events", icon: CalendarDays },
+  { href: "/buyer/more", label: "More", icon: Ellipsis },
+  { href: "/buyer/appearance", label: "Appearance", icon: Palette },
 ];
 
 function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/buyer" && pathname.startsWith(`${href}/`));
 }
 
+/**
+ * Notifications and Events are shared routes. Buyer-only accounts (no seller organisation)
+ * see them inside the buyer sidebar; sellers and admins keep the site chrome.
+ */
+export function useBuyerSidebarForSharedRoute() {
+  const pathname = usePathname();
+  const { user, capabilities, loading } = usePosUser();
+  const shared = ["/events", "/notifications"].some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+  return shared && !loading && Boolean(capabilities?.buyer) && !user?.orgId;
+}
+
+export function BuyerAreaShell({ children }: { children: React.ReactNode }) {
+  const inBuyerArea = useBuyerSidebarForSharedRoute();
+  return inBuyerArea ? <BuyerShell>{children}</BuyerShell> : <>{children}</>;
+}
+
 /** Buyer workspace chrome: left sidebar on desktop; the tab bar lives in SiteMobileNavigation. */
 export default function BuyerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, logout } = usePosUser();
+  const [buyerCode, setBuyerCode] = useState("");
+  const userId = user?.id;
+  useEffect(() => {
+    // Only signed-in buyers with a finished profile get a code; otherwise no QR button.
+    if (!userId) return;
+    let live = true;
+    void identityApi.discoveryCode().then((result) => {
+      if (live) setBuyerCode(result.success && result.data ? result.data.code : "");
+    });
+    return () => {
+      live = false;
+    };
+  }, [userId]);
   // Setup runs before the buyer account is usable, so it keeps a plain page.
   if (pathname.startsWith("/buyer/setup")) return <>{children}</>;
 
@@ -114,7 +155,14 @@ export default function BuyerShell({ children }: { children: React.ReactNode }) 
           </div>
         ) : null}
       </aside>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="relative min-w-0 flex-1">
+        {user && buyerCode ? (
+          <div className="absolute right-4 top-4 z-30 sm:right-8 sm:top-8 lg:right-10">
+            <BuyerCodeQr code={buyerCode} iconOnly />
+          </div>
+        ) : null}
+        {children}
+      </div>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { Pagination } from "@/shared/components/Pagination";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { ArrowRight, CalendarDays, Loader2, Package, Plus } from "lucide-react";
+import { ArrowRight, CalendarDays, Loader2, Package, Plus, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { inventoryApi, productsApi, stockApi } from "@/shared/lib/api";
 import type { ProductDTO } from "@/shared/lib/api/products";
@@ -42,6 +42,11 @@ export default function StockPage() {
   const [skuId, setSkuId] = useState("");
   const [qty, setQty] = useState("");
   const [expiry, setExpiry] = useState("");
+  const [adjustSkuId, setAdjustSkuId] = useState("");
+  const [adjustDirection, setAdjustDirection] = useState<"add" | "reduce">("add");
+  const [adjustQty, setAdjustQty] = useState("");
+  const [adjustReason, setAdjustReason] = useState("count_correction");
+  const [adjustNote, setAdjustNote] = useState("");
 
   const load = useCallback(async () => {
     const [p, b, a] = await Promise.all([
@@ -52,6 +57,7 @@ export default function StockPage() {
     if (p.success && p.data) {
       setProducts(p.data.items);
       setSkuId((cur) => cur || p.data!.items[0]?._id || "");
+      setAdjustSkuId((cur) => cur || p.data!.items[0]?._id || "");
     }
     if (b.success && b.data) setBalances(b.data.items);
     if (a.success && a.data) setAdjustments(a.data.items);
@@ -144,6 +150,29 @@ export default function StockPage() {
     toast.success(`Added ${qty.trim()} units to stock`);
     setQty("");
     setExpiry("");
+    await load();
+  }
+
+  async function adjustStock(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !adjustSkuId || !adjustQty.trim() || Number(adjustQty) <= 0) return;
+    if (!online) {
+      toast.error("Connect to the internet to adjust stock.");
+      return;
+    }
+    setBusy(true);
+    const res = await inventoryApi.adjust({
+      skuId: adjustSkuId,
+      direction: adjustDirection,
+      quantity: adjustQty.trim(),
+      reason: adjustReason,
+      note: adjustNote.trim() || undefined,
+    });
+    setBusy(false);
+    if (!res.success) return toast.error(res.message);
+    toast.success(adjustDirection === "add" ? "Stock increased" : "Stock reduced");
+    setAdjustQty("");
+    setAdjustNote("");
     await load();
   }
 
@@ -331,7 +360,7 @@ export default function StockPage() {
         </section>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[340px_340px_minmax(0,1fr)] lg:items-start">
         <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>
           <div className="mb-5 flex items-start gap-3">
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -407,6 +436,25 @@ export default function StockPage() {
               </div>
             </form>
           )}
+        </section>
+
+        <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>
+          <div className="mb-5 flex items-start gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-status-info-surface text-status-info">
+              <SlidersHorizontal className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-foreground-heading">Adjust stock</h2>
+              <p className="mt-1 text-xs text-foreground-muted">Record a count correction or loss.</p>
+            </div>
+          </div>
+          <form onSubmit={adjustStock} className="grid gap-4">
+            <div><Label>Product</Label><select value={adjustSkuId} onChange={(e) => setAdjustSkuId(e.target.value)} className={inputCls}>{products.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}</select></div>
+            <div className="grid grid-cols-2 gap-2"><div><Label>Action</Label><select value={adjustDirection} onChange={(e) => setAdjustDirection(e.target.value as "add" | "reduce")} className={inputCls}><option value="add">Increase</option><option value="reduce">Reduce</option></select></div><div><Label>Quantity</Label><input className={inputCls} type="number" min="0.001" step="0.001" value={adjustQty} onChange={(e) => setAdjustQty(e.target.value)} required /></div></div>
+            <div><Label>Reason</Label><select value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} className={inputCls}><option value="count_correction">Count correction</option><option value="damage">Damaged or spoiled</option><option value="loss">Loss or wastage</option><option value="other">Other</option></select></div>
+            <div><Label>Note (optional)</Label><textarea className={inputCls} rows={2} maxLength={500} value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="What changed?" /></div>
+            <button type="submit" disabled={!online || busy || products.length === 0} className={`${primaryBtnCls} w-full`}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{online ? "Save adjustment" : "Reconnect to adjust"}</button>
+          </form>
         </section>
 
         <section className={`${cardCls} bg-surface-card p-5 shadow-sm`}>

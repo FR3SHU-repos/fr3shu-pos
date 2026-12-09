@@ -6,9 +6,14 @@ import { Camera, Loader2, QrCode, X } from "lucide-react";
 import { ghostBtnCls } from "@/shared/components/ui";
 
 const BUYER_CODE = /BYR-[A-F0-9]{10}/i;
+const RECEIPT_CODE = /KOMOLA-RC1:[0-9a-f-]{36}\.[A-Z2-7]{16}/i;
 
 export function extractBuyerCode(value: string): string | null {
   return value.trim().match(BUYER_CODE)?.[0].toUpperCase() ?? null;
+}
+
+export function extractReceiptCode(value: string): string | null {
+  return value.trim().match(RECEIPT_CODE)?.[0] ?? null;
 }
 
 export function BuyerQrScanner({
@@ -19,7 +24,7 @@ export function BuyerQrScanner({
 }: {
   disabled?: boolean;
   onScan: (code: string) => void;
-  label?: "buyer" | "seller";
+  label?: "buyer" | "seller" | "receipt";
   parseCode?: (value: string) => string | null;
 }) {
   const [open, setOpen] = useState(false);
